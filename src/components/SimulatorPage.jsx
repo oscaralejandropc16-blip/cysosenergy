@@ -9,10 +9,21 @@ import {
   FlaskConical, Gauge, TrendingDown, Send, FileText, ArrowRight
 } from 'lucide-react';
 
-export const SimulatorPage = ({ onReturnToHome, onOpenDossier }) => {
+export const SimulatorPage = ({ onReturnToHome, onOpenDossier, onRequestQuote }) => {
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }, []);
+
+  const handleGoToQuote = () => {
+    if (onRequestQuote) {
+      onRequestQuote();
+    } else if (onReturnToHome) {
+      onReturnToHome();
+      setTimeout(() => {
+        window.location.hash = '#formulario-cotizacion';
+      }, 120);
+    }
+  };
 
   return (
     <div className="min-h-screen bg-navy-950 text-slate-100 font-sans selection:bg-flame-500 selection:text-white">
@@ -50,13 +61,12 @@ export const SimulatorPage = ({ onReturnToHome, onOpenDossier }) => {
               <span>Dossier Técnico (PDF)</span>
             </button>
 
-            <a
-              href="#contacto"
-              onClick={onReturnToHome}
-              className="px-5 py-2 rounded-xl bg-gradient-to-r from-flame-500 to-orange-600 hover:from-flame-400 hover:to-orange-500 text-white text-xs font-black font-heading shadow-flame-glow transition-all"
+            <button
+              onClick={handleGoToQuote}
+              className="px-5 py-2 rounded-xl bg-gradient-to-r from-flame-500 to-orange-600 hover:from-flame-400 hover:to-orange-500 text-white text-xs font-black font-heading shadow-flame-glow transition-all cursor-pointer"
             >
               Cotizar Química
-            </a>
+            </button>
           </div>
 
         </div>
@@ -64,7 +74,7 @@ export const SimulatorPage = ({ onReturnToHome, onOpenDossier }) => {
 
       <main className="relative z-10 pt-2 pb-16">
         {/* The Calculator Engine */}
-        <ViscosityCalculator />
+        <ViscosityCalculator onRequestQuote={handleGoToQuote} />
 
         {/* Technical Validation Guide */}
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-12">
@@ -128,12 +138,7 @@ export const SimulatorPage = ({ onReturnToHome, onOpenDossier }) => {
               </div>
 
               <button
-                onClick={() => {
-                  if (onReturnToHome) onReturnToHome();
-                  setTimeout(() => {
-                    window.location.hash = '#contacto';
-                  }, 100);
-                }}
+                onClick={handleGoToQuote}
                 className="px-6 py-3 rounded-xl bg-gradient-to-r from-flame-500 to-orange-600 hover:from-flame-600 hover:to-orange-700 text-white font-bold text-xs sm:text-sm font-heading shadow-flame-glow transition-all whitespace-nowrap flex items-center gap-2 cursor-pointer"
               >
                 <span>Solicitar Ensayo en Laboratorio</span>

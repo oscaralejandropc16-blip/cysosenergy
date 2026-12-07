@@ -1,21 +1,17 @@
 import React, { useState, useEffect } from 'react';
 import { useCms } from '../context/CmsContext';
 import { Calendar, Clock, ArrowRight, TrendingUp, Radio, Newspaper, Sparkles, ArrowUpRight } from 'lucide-react';
+import { fetchMarketSnapshot, getCachedMarketSnapshot } from '../services/marketService';
 
 export const NewsSection = ({ onOpenFullPressRoom, onOpenArticle }) => {
   const { news = [] } = useCms();
   const [activeCategory, setActiveCategory] = useState('all');
-  
-  // Real-time BCV rates
-  const [usdBcv, setUsdBcv] = useState('854,46');
-  const [eurBcv, setEurBcv] = useState('974,06');
-  
-  // Oil rates
-  const [brent, setBrent] = useState('106.75');
-  const [wti, setWti] = useState('94.36');
-  
-  // Clave API para mercados petroleros (Requiere cuenta gratuita en api-ninjas.com)
-  const API_NINJAS_KEY = 'zEpNoe8ZEVv9s7vkWZsHZiuC2a83Mt8wH4MeEcyl';
+
+  const initialMarket = getCachedMarketSnapshot();
+  const [usdBcv, setUsdBcv] = useState(initialMarket.usdBcv);
+  const [eurBcv, setEurBcv] = useState(initialMarket.eurBcv);
+  const [brent, setBrent] = useState(initialMarket.brent);
+  const [wti, setWti] = useState(initialMarket.wti);
 
   // Typewriter effect state
   const [typedTitle, setTypedTitle] = useState('');
@@ -35,45 +31,17 @@ export const NewsSection = ({ onOpenFullPressRoom, onOpenArticle }) => {
   }, []);
 
   useEffect(() => {
-    const fetchRates = async () => {
-      try {
-        const [usdRes, eurRes] = await Promise.all([
-          fetch('https://ve.dolarapi.com/v1/dolares/oficial'),
-          fetch('https://ve.dolarapi.com/v1/euros/oficial')
-        ]);
-        if (usdRes.ok) {
-          const usdData = await usdRes.json();
-          setUsdBcv(usdData.promedio.toFixed(2).replace('.', ','));
-        }
-        if (eurRes.ok) {
-          const eurData = await eurRes.json();
-          setEurBcv(eurData.promedio.toFixed(2).replace('.', ','));
-        }
-      } catch (error) {
-        console.error('Error fetching BCV rates:', error);
-      }
-
-      // Fetch Crude Oil si la API key está configurada
-      if (API_NINJAS_KEY !== 'TU_API_KEY_AQUI') {
-        try {
-          const [brentRes, wtiRes] = await Promise.all([
-            fetch('https://api.api-ninjas.com/v1/commodityprice?name=brent_crude_oil', { headers: { 'X-Api-Key': API_NINJAS_KEY } }),
-            fetch('https://api.api-ninjas.com/v1/commodityprice?name=wti_crude_oil', { headers: { 'X-Api-Key': API_NINJAS_KEY } })
-          ]);
-          if (brentRes.ok) {
-            const data = await brentRes.json();
-            setBrent(data.price.toFixed(2));
-          }
-          if (wtiRes.ok) {
-            const data = await wtiRes.json();
-            setWti(data.price.toFixed(2));
-          }
-        } catch (error) {
-          console.error('Error fetching Oil rates:', error);
-        }
-      }
+    let active = true;
+    fetchMarketSnapshot().then((snap) => {
+      if (!active || !snap) return;
+      setUsdBcv(snap.usdBcv);
+      setEurBcv(snap.eurBcv);
+      setBrent(snap.brent);
+      setWti(snap.wti);
+    });
+    return () => {
+      active = false;
     };
-    fetchRates();
   }, []);
 
   if (!news || news.length === 0) return null;
@@ -88,8 +56,8 @@ export const NewsSection = ({ onOpenFullPressRoom, onOpenArticle }) => {
   // Lead dominant story (item 0) and secondary stories (items 1 to 4)
   const leadStory = filteredNews[0] || news[0];
   const secondaryStories = filteredNews.slice(1, 5);
-  const displaySecondary = secondaryStories.length > 0 
-    ? secondaryStories 
+  const displaySecondary = secondaryStories.length > 0
+    ? secondaryStories
     : news.filter(n => n.id !== leadStory.id).slice(0, 4);
 
   const handleCardClick = (item) => {
@@ -112,34 +80,34 @@ export const NewsSection = ({ onOpenFullPressRoom, onOpenArticle }) => {
   const marketTickers = [
     { label: 'BRENT', price: `$${brent} USD`, change: 'EN VIVO', isUp: true },
     { label: 'WTI', price: `$${wti} USD`, change: 'EN VIVO', isUp: true },
-    { label: 'MEREY 16', price: '$85.90 USD', change: '+2.4%', isUp: true },
+    { label: 'MEREY 16', price: `$${initialMarket.merey} USD`, change: 'REFERENCIA', isUp: true },
     { label: 'USD BCV', price: `Bs. ${usdBcv}`, change: 'OFICIAL', isUp: true },
     { label: 'EUR BCV', price: `Bs. ${eurBcv}`, change: 'OFICIAL', isUp: true },
-    { label: 'CESTA OPEP', price: '$104.50 USD', change: '+0.7%', isUp: true },
+    { label: 'CESTA OPEP', price: `$${initialMarket.opep} USD`, change: 'REFERENCIA', isUp: true },
     { label: 'PRODUCCIÓN VE', price: '1.242.000 BPD', change: '+32.1% YTD', isUp: true },
     { label: 'META 2026', price: '1.300.000 BPD', change: 'En curso', isUp: true },
   ];
 
   const breakingAlerts = [
-    'Venezuela consolida producción en 1,24 millones de bpd impulsada por Petroindependencia y pozos en Zulia',
-    'OPEP+ ratifica en Viena la extensión de recortes voluntarios de 2,2 millones de bpd hasta mediados de 2027',
-    'PDVSA, Shell y NGC firman contrato de tendido para el gasoducto submarino del Campo Dragón hacia Trinidad',
-    'Fletes de supertanqueros VLCC tocan niveles récord de $115.000 diarios ante desvío de rutas globales',
-    'Centro de Refinación Paraguaná (CRP) eleva procesamiento a 310.000 bpd con arranque de unidad catalítica en Cardón',
-    'Déficit de destilados medios en Europa y Asia eleva el crack spread del diésel a $34 por barril',
-    'India eleva importaciones de crudo venezolano Merey 16 a 180.000 bpd para refinerías de Reliance e Indian Oil'
+    'Ataques a tanqueros frente a Fuyaira (EAU) sacuden el comercio marítimo y llevan al Brent cerca de $93',
+    'PDVSA reactiva destilación en la refinería Amuay y eleva el procesamiento interno a 500.000 bpd',
+    'Saudi Aramco recorta precios oficiales de crudo para Asia en enero a descuentos récord desde 2003',
+    'ExxonMobil inspecciona proyectos extrapesados en la Faja del Orinoco evaluando su posible retorno',
+    'Inventarios en EE.UU. suben en 3,3 millones de barriles y crudo venezolano presiona diferencial WCS',
+    'Eni inicia perforación del primer pozo nuevo en casi diez años en el bloque Junín-5 rumbo a 200.000 bpd',
+    'Chevron fija presupuesto 2027 con $520 millones para Venezuela y récord mensual de 325.000 bpd exportados'
   ];
 
   return (
     <section id="sala-de-prensa" className="py-20 bg-gradient-to-b from-navy-950 via-[#071124] to-navy-950 border-t border-slate-800/80 relative overflow-hidden">
-      
+
       {/* Subtle ambient lighting */}
       <div className="absolute top-1/4 -left-20 w-[500px] h-[500px] bg-flame-500/5 rounded-full blur-[140px] pointer-events-none" />
       <div className="absolute bottom-10 -right-20 w-[500px] h-[500px] bg-blue-500/5 rounded-full blur-[140px] pointer-events-none" />
       <div className="absolute inset-0 bg-[radial-gradient(#1e293b_1px,transparent_1px)] [background-size:24px_24px] opacity-15 pointer-events-none" />
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
-        
+
         {/* SECTION HEADER - Executive Modern Editorial (Clean Outfit & Inter Fonts) */}
         <div className="flex flex-col md:flex-row md:items-end justify-between mb-8 gap-6 pb-6 border-b border-slate-800/70">
           <div>
@@ -159,7 +127,7 @@ export const NewsSection = ({ onOpenFullPressRoom, onOpenArticle }) => {
               )}
               <span className={`inline-block w-1.5 h-8 sm:h-10 ml-2 bg-flame-500 align-middle -translate-y-1 ${typedTitle.length < fullTitle.length ? '' : 'animate-pulse'}`} />
             </h2>
-            
+
             <p className="text-slate-300 text-sm sm:text-base max-w-2xl mt-2 leading-relaxed font-sans">
               Monitoreo editorial y técnico sobre la reactivación de la Faja del Orinoco, acuerdos multinacionales y mercados petroleros globales.
             </p>
@@ -169,31 +137,28 @@ export const NewsSection = ({ onOpenFullPressRoom, onOpenArticle }) => {
           <div className="flex items-center gap-1.5 p-1 bg-slate-900/90 border border-slate-800 rounded-xl self-start md:self-auto backdrop-blur-md">
             <button
               onClick={() => setActiveCategory('all')}
-              className={`px-4 py-2 rounded-lg text-xs font-heading font-bold uppercase tracking-wider transition-all duration-200 cursor-pointer ${
-                activeCategory === 'all'
-                  ? 'bg-flame-500 text-white shadow-lg shadow-flame-500/25'
-                  : 'text-slate-300 hover:text-white hover:bg-slate-800/60'
-              }`}
+              className={`px-4 py-2 rounded-lg text-xs font-heading font-bold uppercase tracking-wider transition-all duration-200 cursor-pointer ${activeCategory === 'all'
+                ? 'bg-flame-500 text-white shadow-lg shadow-flame-500/25'
+                : 'text-slate-300 hover:text-white hover:bg-slate-800/60'
+                }`}
             >
               Todos ({news.length})
             </button>
             <button
               onClick={() => setActiveCategory('venezuela')}
-              className={`px-4 py-2 rounded-lg text-xs font-heading font-bold uppercase tracking-wider transition-all duration-200 cursor-pointer ${
-                activeCategory === 'venezuela'
-                  ? 'bg-flame-500 text-white shadow-lg shadow-flame-500/25'
-                  : 'text-slate-300 hover:text-white hover:bg-slate-800/60'
-              }`}
+              className={`px-4 py-2 rounded-lg text-xs font-heading font-bold uppercase tracking-wider transition-all duration-200 cursor-pointer ${activeCategory === 'venezuela'
+                ? 'bg-flame-500 text-white shadow-lg shadow-flame-500/25'
+                : 'text-slate-300 hover:text-white hover:bg-slate-800/60'
+                }`}
             >
               Nacional
             </button>
             <button
               onClick={() => setActiveCategory('mundial')}
-              className={`px-4 py-2 rounded-lg text-xs font-heading font-bold uppercase tracking-wider transition-all duration-200 cursor-pointer ${
-                activeCategory === 'mundial'
-                  ? 'bg-flame-500 text-white shadow-lg shadow-flame-500/25'
-                  : 'text-slate-300 hover:text-white hover:bg-slate-800/60'
-              }`}
+              className={`px-4 py-2 rounded-lg text-xs font-heading font-bold uppercase tracking-wider transition-all duration-200 cursor-pointer ${activeCategory === 'mundial'
+                ? 'bg-flame-500 text-white shadow-lg shadow-flame-500/25'
+                : 'text-slate-300 hover:text-white hover:bg-slate-800/60'
+                }`}
             >
               Global
             </button>
@@ -203,7 +168,7 @@ export const NewsSection = ({ onOpenFullPressRoom, onOpenArticle }) => {
         {/* LIVE PETROLEUM TICKER TAPE (Continuous Marquee Animation - Clean Typography) */}
         <div className="mb-10 bg-slate-950/90 border border-slate-800 rounded-xl overflow-hidden shadow-2xl">
           <div className="flex items-stretch flex-col sm:flex-row">
-            
+
             {/* Ticker Lead Badge - Clean Alert Red */}
             <div className="px-4 py-2.5 bg-red-600 flex items-center justify-between sm:justify-start gap-2.5 text-white font-heading text-xs font-bold tracking-wider uppercase flex-shrink-0 z-10 border-b sm:border-b-0 sm:border-r border-red-700">
               <span className="relative flex h-2.5 w-2.5">
@@ -231,7 +196,7 @@ export const NewsSection = ({ onOpenFullPressRoom, onOpenArticle }) => {
                     <span className="text-slate-700 mx-2">|</span>
                   </div>
                 ))}
-                
+
                 {/* Breaking headlines */}
                 {breakingAlerts.map((alert, idx) => (
                   <div key={`alert-1-${idx}`} className="inline-flex items-center gap-2 font-sans text-xs text-slate-300">
@@ -269,7 +234,7 @@ export const NewsSection = ({ onOpenFullPressRoom, onOpenArticle }) => {
 
         {/* ASYMMETRICAL EDITORIAL BENTO GRID */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-stretch">
-          
+
           {/* ============================================================== */}
           {/* LEFT: DOMINANT HERO LEAD STORY (7 COLS)                          */}
           {/* ============================================================== */}
@@ -302,11 +267,10 @@ export const NewsSection = ({ onOpenFullPressRoom, onOpenArticle }) => {
                       </span>
                     </div>
 
-                    <span className={`px-2.5 py-1 text-xs font-sans font-semibold backdrop-blur-md rounded-md border ${
-                      (leadStory.category || '').toLowerCase() === 'mundial'
-                        ? 'bg-blue-950/90 text-blue-300 border-blue-500/30'
-                        : 'bg-emerald-950/90 text-emerald-300 border-emerald-500/30'
-                    }`}>
+                    <span className={`px-2.5 py-1 text-xs font-sans font-semibold backdrop-blur-md rounded-md border ${(leadStory.category || '').toLowerCase() === 'mundial'
+                      ? 'bg-blue-950/90 text-blue-300 border-blue-500/30'
+                      : 'bg-emerald-950/90 text-emerald-300 border-emerald-500/30'
+                      }`}>
                       {(leadStory.category || '').toLowerCase() === 'mundial' ? 'Global' : 'Nacional'}
                     </span>
                   </div>
@@ -320,7 +284,7 @@ export const NewsSection = ({ onOpenFullPressRoom, onOpenArticle }) => {
                     )}
                     <span className="flex items-center gap-1.5 px-2.5 py-1 rounded bg-black/80 backdrop-blur-sm border border-white/10 text-slate-300">
                       <Clock className="w-3.5 h-3.5 text-flame-400" />
-                      4 min lectura
+                      {Math.max(1, Math.ceil(`${leadStory.summary || ''} ${leadStory.content || ''}`.trim().split(/\s+/).filter(Boolean).length / 180))} min lectura
                     </span>
                   </div>
                 </div>
@@ -365,7 +329,7 @@ export const NewsSection = ({ onOpenFullPressRoom, onOpenArticle }) => {
           {/* RIGHT: SECONDARY EDITORIAL FEEDS (5 COLS)                       */}
           {/* ============================================================== */}
           <div className="lg:col-span-5 flex flex-col gap-6">
-            
+
             {/* Header for Secondary Feed */}
             <div className="flex items-center justify-between pb-2.5 border-b border-slate-800">
               <div className="flex items-center gap-2 text-xs font-heading font-bold uppercase tracking-wider text-slate-200">
@@ -396,14 +360,13 @@ export const NewsSection = ({ onOpenFullPressRoom, onOpenArticle }) => {
                       className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500 ease-out"
                     />
                     <div className="absolute inset-0 bg-gradient-to-t from-slate-950/80 via-transparent to-transparent pointer-events-none" />
-                    
+
                     {/* Micro-badge */}
                     <div className="absolute top-2.5 left-2.5 pointer-events-none">
-                      <span className={`px-2 py-0.5 text-[10px] font-sans font-semibold backdrop-blur-md rounded border ${
-                        isMundial 
-                          ? 'bg-blue-950/85 text-blue-300 border-blue-500/30' 
-                          : 'bg-emerald-950/85 text-emerald-300 border-emerald-500/30'
-                      }`}>
+                      <span className={`px-2 py-0.5 text-[10px] font-sans font-semibold backdrop-blur-md rounded border ${isMundial
+                        ? 'bg-blue-950/85 text-blue-300 border-blue-500/30'
+                        : 'bg-emerald-950/85 text-emerald-300 border-emerald-500/30'
+                        }`}>
                         {isMundial ? 'Global' : 'Nacional'}
                       </span>
                     </div>
@@ -450,7 +413,7 @@ export const NewsSection = ({ onOpenFullPressRoom, onOpenArticle }) => {
 
         {/* BOTTOM NEWSROOM DISPATCH STRIP & CTA */}
         <div className="mt-12 p-6 sm:p-8 rounded-2xl bg-[#0a1128] border border-slate-800 shadow-2xl flex flex-col md:flex-row items-center justify-between gap-6 relative overflow-hidden group">
-          
+
           {/* Newspaper Print Pattern & Watermark */}
           <div className="absolute inset-0 bg-[linear-gradient(to_right,#ffffff08_1px,transparent_1px),linear-gradient(to_bottom,#ffffff08_1px,transparent_1px)] bg-[size:24px_24px] pointer-events-none" />
           <div className="absolute -right-10 -bottom-24 opacity-[0.02] pointer-events-none transform -rotate-6 select-none font-serif text-[180px] font-black leading-none text-white whitespace-nowrap group-hover:scale-105 transition-transform duration-1000 tracking-tighter">
@@ -493,7 +456,7 @@ export const NewsSection = ({ onOpenFullPressRoom, onOpenArticle }) => {
           >
             {/* Shimmer Sweep Animation */}
             <div className="shimmer-layer absolute top-0 bottom-0 left-0 w-1/3 bg-gradient-to-r from-transparent via-white/30 to-transparent -translate-x-full pointer-events-none" />
-            
+
             <span className="relative z-10">Saber más • Explorar Sala de Prensa Completa</span>
             <ArrowRight className="relative z-10 w-4 h-4 group-hover:translate-x-1.5 transition-transform duration-200" />
           </button>

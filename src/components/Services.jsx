@@ -167,8 +167,8 @@ export const Services = () => {
             <div className="relative z-10 pt-4">
               <button
                 onClick={() => setActiveVideoModal({
-                  url: currentDivision.videoUrl || currentDivision.bgVideoUrl || '/videos/maniobra.mp4',
-                  title: `CYSOS ENERGY - ${currentDivision.name}: ${currentDivision.title}`
+                  url: (currentDivision.videoUrl && !currentDivision.videoUrl.includes('maniobra.mp4') ? currentDivision.videoUrl : null) || currentDivision.bgVideoUrl || '/videos/IMG_7557.mp4',
+                  title: `CYSOS ENERGY - ${currentDivision.name}: ${currentDivision.tagline || currentDivision.title}`
                 })}
                 className="w-full px-4 py-3 rounded-2xl bg-navy-950/90 hover:bg-navy-900 text-white text-xs font-black flex items-center justify-center gap-2.5 border border-slate-700/80 shadow-xl backdrop-blur-md transition-all group/vbtn hover:border-flame-500/50 hover:scale-[1.02] font-heading"
               >
@@ -202,10 +202,10 @@ export const Services = () => {
                 </span>
               </div>
               <h3 className="text-xl sm:text-3xl font-black font-heading text-white leading-tight">
-                {currentDivision.title}
+                {currentDivision.tagline || currentDivision.title}
               </h3>
               <p className="text-xs sm:text-sm text-slate-300 font-light leading-relaxed pt-1">
-                {currentDivision.summary}
+                {currentDivision.description || currentDivision.summary}
               </p>
             </div>
 

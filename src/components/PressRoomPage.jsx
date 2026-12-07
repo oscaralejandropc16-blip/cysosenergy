@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useCms } from '../context/CmsContext';
 import { Logo } from './Logo';
+import { fetchMarketSnapshot, getCachedMarketSnapshot } from '../services/marketService';
 import { 
   Calendar, Tag, Globe, ChevronRight, Newspaper, 
   ArrowLeft, Search, X, BookOpen, Clock, Radio, 
@@ -11,10 +12,18 @@ export const PressRoomPage = ({ onReturnToHome, onOpenArticle, onOpenDossier }) 
   const { news = [] } = useCms();
   const [activeTab, setActiveTab] = useState('all'); // 'all', 'venezuela', 'mundial'
   const [searchQuery, setSearchQuery] = useState('');
+  const [market, setMarket] = useState(() => getCachedMarketSnapshot());
 
-  // Scroll to top on mount
+  // Scroll to top on mount & load cached market snapshot
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: 'smooth' });
+    let active = true;
+    fetchMarketSnapshot().then((snap) => {
+      if (active && snap) setMarket(snap);
+    });
+    return () => {
+      active = false;
+    };
   }, []);
 
   const countVenezuela = (news || []).filter(
@@ -65,13 +74,13 @@ export const PressRoomPage = ({ onReturnToHome, onOpenArticle, onOpenDossier }) 
   };
 
   const breakingAlerts = [
-    'Venezuela consolida producción en 1,24 millones de bpd impulsada por Petroindependencia y pozos en Zulia',
-    'OPEP+ ratifica en Viena la extensión de recortes voluntarios de 2,2 millones de bpd hasta mediados de 2027',
-    'PDVSA, Shell y NGC firman contrato de tendido para el gasoducto submarino del Campo Dragón hacia Trinidad',
-    'Fletes de supertanqueros VLCC tocan niveles récord de $115.000 diarios ante desvío de rutas globales',
-    'Centro de Refinación Paraguaná (CRP) eleva procesamiento a 310.000 bpd con arranque de unidad catalítica en Cardón',
-    'Déficit de destilados medios en Europa y Asia eleva el crack spread del diésel a $34 por barril',
-    'India eleva importaciones de crudo venezolano Merey 16 a 180.000 bpd para refinerías de Reliance e Indian Oil'
+    'Ataques a tanqueros frente a Fuyaira (EAU) sacuden el comercio marítimo e impulsan el Brent cerca de $93',
+    'PDVSA reactiva destilación en la refinería Amuay y eleva el procesamiento interno hasta 500.000 bpd',
+    'Saudi Aramco recorta precios oficiales de venta para Asia en enero a descuentos mínimos desde 2003',
+    'ExxonMobil inspecciona Petrosinovensa y activos extrapesados en la Faja del Orinoco evaluando su retorno',
+    'Inventarios de EE.UU. suben 3,3 millones de barriles y competencia del Merey presiona al crudo WCS',
+    'Eni inicia perforación del pozo MPJ7_07 en Junín-5 tras casi diez años y apunta a 200.000 bpd en 2028',
+    'Chevron asigna $520M para Venezuela en 2027 y Continental Resources sella acuerdo en Ayacucho 2'
   ];
 
   return (
@@ -413,23 +422,23 @@ export const PressRoomPage = ({ onReturnToHome, onOpenArticle, onOpenDossier }) 
                   <div className="grid grid-cols-2 gap-2 text-xs font-sans">
                     <div className="p-2.5 rounded-lg bg-slate-950 border border-slate-800/80">
                       <div className="text-slate-400 font-heading text-[11px]">BRENT</div>
-                      <div className="text-white font-bold text-sm">$84.45</div>
-                      <div className="text-emerald-400 font-semibold text-[11px]">▲ +1.8%</div>
+                      <div className="text-white font-bold text-sm">${market.brent}</div>
+                      <div className="text-emerald-400 font-semibold text-[11px]">EN VIVO</div>
                     </div>
                     <div className="p-2.5 rounded-lg bg-slate-950 border border-slate-800/80">
                       <div className="text-slate-400 font-heading text-[11px]">WTI</div>
-                      <div className="text-white font-bold text-sm">$80.10</div>
-                      <div className="text-emerald-400 font-semibold text-[11px]">▲ +1.3%</div>
+                      <div className="text-white font-bold text-sm">${market.wti}</div>
+                      <div className="text-emerald-400 font-semibold text-[11px]">EN VIVO</div>
                     </div>
                     <div className="p-2.5 rounded-lg bg-slate-950 border border-slate-800/80">
                       <div className="text-slate-400 font-heading text-[11px]">MEREY 16</div>
-                      <div className="text-white font-bold text-sm">$68.90</div>
+                      <div className="text-white font-bold text-sm">${market.merey}</div>
                       <div className="text-emerald-400 font-semibold text-[11px]">▲ +2.4%</div>
                     </div>
                     <div className="p-2.5 rounded-lg bg-slate-950 border border-slate-800/80">
                       <div className="text-slate-400 font-heading text-[11px]">CESTA OPEP</div>
-                      <div className="text-white font-bold text-sm">$86.20</div>
-                      <div className="text-emerald-400 font-semibold text-[11px]">▲ +0.7%</div>
+                      <div className="text-white font-bold text-sm">${market.opep}</div>
+                      <div className="text-emerald-400 font-semibold text-[11px]">REFERENCIA</div>
                     </div>
                   </div>
                 </div>

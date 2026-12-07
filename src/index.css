@@ -4,7 +4,8 @@
 
 /* ===== NAVBAR SCROLL FIX ===== */
 /* Evita que las secciones queden ocultas detrás del navbar fijo */
-html, body {
+html,
+body {
   overflow-x: hidden;
   width: 100%;
 }
@@ -27,7 +28,12 @@ section[id] {
     -moz-osx-font-smoothing: grayscale;
   }
 
-  h1, h2, h3, h4, h5, h6 {
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6 {
     font-family: 'Outfit', system-ui, -apple-system, sans-serif;
     letter-spacing: -0.02em;
   }
@@ -38,44 +44,84 @@ section[id] {
   width: 6px;
   height: 6px;
 }
+
 ::-webkit-scrollbar-track {
   background: #0A192F;
 }
+
 ::-webkit-scrollbar-thumb {
   background: #1A3D6D;
   border-radius: 3px;
 }
+
 ::-webkit-scrollbar-thumb:hover {
   background: #0EA5E9;
 }
 
-/* Executive Oilfield Glassmorphism - Luminous Sapphire & Energy Cyan */
+/* Subtle Premium Surface & Telemetry Micro-Interactions */
 .luxury-glass {
   background: linear-gradient(180deg, rgba(14, 36, 66, 0.85) 0%, rgba(10, 25, 47, 0.92) 100%);
   backdrop-filter: blur(20px);
   -webkit-backdrop-filter: blur(20px);
-  border: 1px solid rgba(56, 189, 248, 0.2);
-  box-shadow: 0 20px 45px -15px rgba(10, 25, 47, 0.8), 0 0 20px rgba(14, 165, 233, 0.08);
-  transition: border-color 0.3s ease, box-shadow 0.3s ease, transform 0.3s ease;
+  border: 1px solid rgba(56, 189, 248, 0.22);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.07), 0 20px 45px -15px rgba(10, 25, 47, 0.8), 0 0 20px rgba(14, 165, 233, 0.08);
+  transition: border-color 0.35s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.35s cubic-bezier(0.22, 1, 0.36, 1), transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .luxury-glass:hover {
   border-color: rgba(56, 189, 248, 0.45);
-  box-shadow: 0 25px 55px -15px rgba(10, 25, 47, 0.9), 0 0 30px rgba(14, 165, 233, 0.18);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 25px 55px -15px rgba(10, 25, 47, 0.9), 0 0 30px rgba(14, 165, 233, 0.18);
 }
 
 .luxury-card {
   background: linear-gradient(180deg, rgba(19, 47, 84, 0.75) 0%, rgba(14, 36, 66, 0.85) 100%);
   backdrop-filter: blur(16px);
   -webkit-backdrop-filter: blur(16px);
-  border: 1px solid rgba(56, 189, 248, 0.15);
-  transition: transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+  border: 1px solid rgba(56, 189, 248, 0.16);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.3s ease, box-shadow 0.3s ease;
 }
 
 .luxury-card:hover {
   border-color: rgba(56, 189, 248, 0.45);
   transform: translateY(-4px);
-  box-shadow: 0 20px 40px -10px rgba(10, 25, 47, 0.7), 0 0 25px rgba(14, 165, 233, 0.15);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 20px 40px -10px rgba(10, 25, 47, 0.75), 0 0 25px rgba(14, 165, 233, 0.18);
+}
+
+/* Subtle specular button sweep highlight on executive CTAs */
+.cysos-shine-btn {
+  position: relative;
+  overflow: hidden;
+}
+
+.cysos-shine-btn::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -120%;
+  width: 60%;
+  height: 100%;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.25), transparent);
+  transform: skewX(-22deg);
+  transition: left 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+  pointer-events: none;
+}
+
+.cysos-shine-btn:hover::after {
+  left: 140%;
+}
+
+/* Dedicated print portal support for PDF reports without hiding parent modal flows */
+.cysos-print-sheet {
+  display: none;
+}
+
+body.cysos-print-active #root {
+  display: none !important;
+}
+
+body.cysos-print-active .cysos-print-sheet {
+  display: block !important;
 }
 
 /* Input Fields Modern Style */
@@ -98,6 +144,7 @@ section[id] {
   0% {
     transform: translateX(0%);
   }
+
   100% {
     transform: translateX(-50%);
   }
@@ -119,6 +166,7 @@ section[id] {
   0% {
     transform: translateX(0%);
   }
+
   100% {
     transform: translateX(-50%);
   }
@@ -137,9 +185,12 @@ section[id] {
 
 /* Subtle Animations */
 @keyframes float {
-  0%, 100% {
+
+  0%,
+  100% {
     transform: translateY(0px);
   }
+
   50% {
     transform: translateY(-6px);
   }
@@ -150,6 +201,7 @@ section[id] {
     opacity: 0;
     transform: translateY(8px);
   }
+
   to {
     opacity: 1;
     transform: translateY(0);
@@ -157,10 +209,13 @@ section[id] {
 }
 
 @keyframes pulseGlow {
-  0%, 100% {
+
+  0%,
+  100% {
     opacity: 0.4;
     transform: scale(1);
   }
+
   50% {
     opacity: 0.8;
     transform: scale(1.05);
@@ -201,9 +256,17 @@ section[id] {
 }
 
 @keyframes gradientShift {
-  0% { background-position: 0% 50%; }
-  50% { background-position: 100% 50%; }
-  100% { background-position: 0% 50%; }
+  0% {
+    background-position: 0% 50%;
+  }
+
+  50% {
+    background-position: 100% 50%;
+  }
+
+  100% {
+    background-position: 0% 50%;
+  }
 }
 
 /* Clean Tagembed Integration */
@@ -234,8 +297,10 @@ button[class*="share-experience"],
 
 /* Hide scrollbar for IE, Edge and Firefox */
 .hide-scrollbar {
-  -ms-overflow-style: none;  /* IE and Edge */
-  scrollbar-width: none;  /* Firefox */
+  -ms-overflow-style: none;
+  /* IE and Edge */
+  scrollbar-width: none;
+  /* Firefox */
 }
 
 /* ==========================================================================
@@ -250,11 +315,22 @@ button[class*="share-experience"],
   }
 
   /* Hide regular page elements */
-  nav, header, footer, aside, button,
+  nav,
+  header,
+  footer,
+  aside,
+  button,
   .cysos-nav-wrapper,
   .print\:hidden,
-  #inicio, #servicios, #calculadora, #contacto, #mapa-venezuela,
-  #instagram-feed, #mision-vision, #alianzas, #operaciones {
+  #inicio,
+  #servicios,
+  #calculadora,
+  #contacto,
+  #mapa-venezuela,
+  #instagram-feed,
+  #mision-vision,
+  #alianzas,
+  #operaciones {
     display: none !important;
   }
 
@@ -300,6 +376,18 @@ button[class*="share-experience"],
   #cysos-corporate-dossier .text-slate-400,
   #cysos-corporate-dossier .text-slate-300 {
     color: #475569 !important;
+  }
+
+  body.cysos-print-active #root,
+  body.cysos-print-active>*:not(.cysos-print-sheet) {
+    display: none !important;
+  }
+
+  body.cysos-print-active .cysos-print-sheet {
+    display: block !important;
+    background: #FFFFFF !important;
+    color: #0F172A !important;
+    padding: 16px !important;
   }
 
   @page {

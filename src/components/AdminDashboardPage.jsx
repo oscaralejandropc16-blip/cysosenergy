@@ -1,12 +1,15 @@
 import React, { useState, useRef, useEffect } from 'react';
+import { createPortal } from 'react-dom';
 import { useCms } from '../context/CmsContext';
 import { Logo } from './Logo';
 import { NewsAdminPanel } from './NewsAdminPanel';
+import { triggerPortalPdfPrint } from '../services/reportPrint';
 import { 
   Lock, Mail, MessageSquare, Trash2, CheckCircle2, Search, Filter, 
   LogOut, Edit3, Image as ImageIcon, Key, Plus, ArrowLeft, Building, 
   MapPin, Phone, Video, Layers, Sparkles, Sliders, Briefcase, FileText, 
-  Play, Eye, HelpCircle, Check, Upload, FolderOpen, X, CheckCircle, AlertTriangle, AtSign
+  Play, Eye, HelpCircle, Check, Upload, FolderOpen, X, CheckCircle, AlertTriangle, AtSign,
+  BarChart3, Download, Database, ShieldCheck, Printer
 } from 'lucide-react';
 
 import { uploadToSupabaseStorage, deleteFromSupabaseStorage, listSupabaseStorage } from '../services/supabaseService';
@@ -21,8 +24,11 @@ export const AdminDashboardPage = ({ onReturnToWeb }) => {
     mediaItems = [], updateMediaItem, addMediaItem, deleteMediaItem,
     services = [], updateService,
     companyInfo = {}, updateCompanyInfoText,
-    alliances = [], updateAllianceLogo
+    alliances = [], updateAllianceLogo,
+    news = [], visitStats = {}, updateAnalyticsBaseline, exportFullBackup, dbSyncStatus
   } = useCms();
+
+  const [baselineInput, setBaselineInput] = useState('');
 
   const [password, setPassword] = useState('');
   const [loginError, setLoginError] = useState('');
@@ -74,10 +80,25 @@ export const AdminDashboardPage = ({ onReturnToWeb }) => {
   const [storageItems, setStorageItems] = useState([]);
 
   useEffect(() => {
-    if (activeTab === 'library' || mediaPickerOpen) {
+    if (activeTab === 'library' || activeTab === 'analytics' || mediaPickerOpen) {
       listSupabaseStorage().then(items => setStorageItems(items));
     }
   }, [activeTab, mediaPickerOpen]);
+
+  const handleDownloadJsonBackup = () => {
+    if (!exportFullBackup) return;
+    const payload = exportFullBackup();
+    const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `cysos_backup_${new Date().toISOString().split('T')[0]}.json`;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    URL.revokeObjectURL(url);
+    triggerSaveNotification('✅ Respaldo completo (.json) descargado.');
+  };
 
   const safeMediaLibrary = storageItems;
   const safeMediaItems = Array.isArray(mediaItems) ? mediaItems : [];
@@ -154,13 +175,16 @@ export const AdminDashboardPage = ({ onReturnToWeb }) => {
       if (result.success) {
         listSupabaseStorage().then(items => setStorageItems(items));
         if (targetCallback) targetCallback(result.url);
-        triggerSaveNotification(`✅ ¡Archivo subido exitosamente a la Nube!`);
+        const msg = result.wasCompressed
+          ? `✅ Imagen optimizada a WebP (-${result.savedPercent}%) y subida a la Nube.`
+          : `✅ ¡Archivo subido exitosamente a la Nube!`;
+        triggerSaveNotification(msg);
       } else {
-        throw new Error('Upload failed');
+        throw result.error || new Error('Upload failed');
       }
     } catch (error) {
       console.error('Upload error', error);
-      triggerSaveNotification('❌ Error al subir el archivo (quizás es muy pesado)');
+      triggerSaveNotification(`❌ ${error?.message || 'Error al subir el archivo (quizás es muy pesado)'}`);
     } finally {
       clearInterval(progressInterval);
       setUploadingStatus({ isUploading: false, progress: 100, fileName: '' });
@@ -536,7 +560,8 @@ export const AdminDashboardPage = ({ onReturnToWeb }) => {
               { id: 'empresa', label: '7. Misión, Visión & Contacto', icon: FileText, count: null, help: 'Teléfonos, correos y dirección fiscal' },
               { id: 'alliances', label: '8. Alianzas Estratégicas', icon: Sparkles, count: alliances ? alliances.length : 0, help: 'Logos de empresas aliadas' },
               { id: 'inbox', label: '9. Bandeja de Cotizaciones', icon: MessageSquare, count: pendingCount, help: 'Solicitudes recibidas de clientes' },
-              { id: 'news', label: '10. Noticias', icon: FileText, count: null, help: 'Novedades y artículos con fotos/videos' }
+              { id: 'news', label: '10. Noticias', icon: FileText, count: news.length, help: 'Novedades y artículos con fotos/videos' },
+              { id: 'analytics', label: '11. Analíticas & Reporte', icon: BarChart3, count: null, help: 'Métricas mensuales, backups y PDF' }
             ].map((tab) => {
               const Icon = tab.icon;
               const isActive = activeTab === tab.id;
@@ -607,7 +632,7 @@ export const AdminDashboardPage = ({ onReturnToWeb }) => {
                     poster={heroContent.posterUrl || '/images/IMG_7549.jpg'}
                     className="absolute inset-0 w-full h-full object-cover filter brightness-[0.70]"
                   >
-                    <source src="/videos/IMG_7557.mp4" type="video/mp4" />
+                    <source src={(heroContent.videoUrl && !heroContent.videoUrl.includes('maniobra.mp4')) ? heroContent.videoUrl : '/videos/IMG_7557.mp4'} type="video/mp4" />
                   </video>
                   <div className="absolute inset-0 bg-gradient-to-t from-navy-950 via-navy-950/40 to-navy-950/60 pointer-events-none" />
 
@@ -1119,8 +1144,8 @@ export const AdminDashboardPage = ({ onReturnToWeb }) => {
                   {/* PREVIEW DEL VIDEO */}
                   <div className="w-full h-48 bg-black rounded-xl overflow-hidden border border-white/10 shadow-inner">
                     <video 
-                      key={companyInfo?.operationsVideoUrl || '/videos/maniobra.mp4'}
-                      src={companyInfo?.operationsVideoUrl || '/videos/maniobra.mp4'} 
+                      key={(companyInfo?.operationsVideoUrl && !companyInfo.operationsVideoUrl.includes('maniobra.mp4')) ? companyInfo.operationsVideoUrl : '/videos/IMG_7557.mp4'}
+                      src={(companyInfo?.operationsVideoUrl && !companyInfo.operationsVideoUrl.includes('maniobra.mp4')) ? companyInfo.operationsVideoUrl : '/videos/IMG_7557.mp4'} 
                       className="w-full h-full object-cover" 
                       controls 
                       muted 
@@ -1131,7 +1156,7 @@ export const AdminDashboardPage = ({ onReturnToWeb }) => {
                     <div>
                       <span className="text-xs font-bold text-slate-300 block mb-1">El video que se abre al darle Play en la Galería.</span>
                       <span className="text-[11px] text-slate-500 font-mono block break-all">
-                        Actualmente usando: {companyInfo?.operationsVideoUrl || '/videos/maniobra.mp4'}
+                        Actualmente usando: {(companyInfo?.operationsVideoUrl && !companyInfo.operationsVideoUrl.includes('maniobra.mp4')) ? companyInfo.operationsVideoUrl : '/videos/IMG_7557.mp4'}
                       </span>
                     </div>
                     
@@ -1814,7 +1839,7 @@ export const AdminDashboardPage = ({ onReturnToWeb }) => {
           {activeTab === 'inbox' && (
             <div className="space-y-6 animate-fadeIn">
               
-              <div className="bg-navy-900/60 p-4 rounded-2xl border border-white/10/80 flex flex-col sm:flex-row items-center justify-between gap-4">
+              <div className="bg-navy-900/60 p-4 rounded-2xl border border-white/10 flex flex-col sm:flex-row items-center justify-between gap-4">
                 <div className="relative w-full sm:w-80">
                   <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
                   <input
@@ -1864,7 +1889,7 @@ export const AdminDashboardPage = ({ onReturnToWeb }) => {
                           : 'bg-navy-950/60 border-slate-800/60 opacity-85'
                       }`}
                     >
-                      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-white/10/80">
+                      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-white/10">
                         <div className="flex items-center gap-3">
                           <span className="text-xs font-mono font-bold text-slate-400 bg-navy-950 px-2.5 py-1 rounded-md border border-white/10">
                             {msg.id}
@@ -1908,8 +1933,8 @@ export const AdminDashboardPage = ({ onReturnToWeb }) => {
                         </div>
                       </div>
 
-                      <div className="p-4 bg-navy-950/80 rounded-xl border border-white/10/80 text-xs text-slate-300 font-light italic leading-relaxed mb-4">
-                        "{msg.message}"
+                      <div className="p-4 bg-navy-950/80 rounded-xl border border-white/10 text-xs text-slate-300 font-light italic leading-relaxed mb-4">
+                        "{msg.message || msg.details || ''}"
                       </div>
 
                       <div className="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-slate-800/60">
@@ -1960,6 +1985,202 @@ export const AdminDashboardPage = ({ onReturnToWeb }) => {
 
             </div>
           )}
+
+          {/* TAB 11: EXECUTIVE ANALYTICS, MONTHLY PDF REPORT & BACKUP */}
+          {activeTab === 'analytics' && (() => {
+            const safeNews = Array.isArray(news) ? news : [];
+            const vzlaNewsCount = safeNews.filter((n) => (n.category || '').toLowerCase() === 'venezuela').length;
+            const globalNewsCount = safeNews.filter((n) => (n.category || '').toLowerCase() === 'mundial').length;
+            const totalLeads = safeMessages.length;
+            const responseRate = totalLeads > 0 ? Math.round((respondedCount / totalLeads) * 100) : 100;
+            const totalBytesUsed = safeMediaLibrary.reduce((acc, item) => acc + (Number(item?.size) || 0), 0);
+            const usedMb = (totalBytesUsed / (1024 * 1024)).toFixed(2);
+            const storagePct = Math.min(100, Number(((totalBytesUsed / (1024 * 1024 * 1024)) * 100).toFixed(1)));
+            const currentMonthLabel = new Intl.DateTimeFormat('es-VE', { month: 'long', year: 'numeric' }).format(new Date());
+
+            const monthlyReportSheet = (
+              <div className="cysos-print-sheet font-sans text-slate-900 p-8 max-w-3xl mx-auto">
+                <div className="flex items-start justify-between border-b-2 border-orange-600 pb-4 mb-6">
+                  <div>
+                    <h1 className="text-2xl font-black text-slate-900">CYSOS ENERGY, C.A.</h1>
+                    <p className="text-xs text-slate-600 font-semibold">RIF: J-40031863-7 • Reporte Mensual de Operaciones Web & Tráfico</p>
+                  </div>
+                  <div className="text-right text-xs text-slate-600">
+                    <p className="font-bold text-slate-900 uppercase">REPORTE EJECUTIVO</p>
+                    <p className="capitalize">{currentMonthLabel}</p>
+                  </div>
+                </div>
+
+                <h2 className="text-sm font-bold uppercase tracking-wider text-orange-700 mb-3">
+                  1. Tráfico, Leads Comerciales & Sala de Prensa
+                </h2>
+                <table className="w-full text-xs border border-slate-300 mb-6">
+                  <tbody>
+                    <tr className="border-b border-slate-200">
+                      <td className="p-2.5 font-bold bg-slate-100 w-1/2">Visitas Totales Registradas</td>
+                      <td className="p-2.5 font-bold">{(visitStats?.totalVisits || 0).toLocaleString('es-VE')}</td>
+                    </tr>
+                    <tr className="border-b border-slate-200">
+                      <td className="p-2.5 font-bold bg-slate-100">Visitantes Únicos Estimados</td>
+                      <td className="p-2.5">{(visitStats?.uniqueVisitors || 0).toLocaleString('es-VE')}</td>
+                    </tr>
+                    <tr className="border-b border-slate-200">
+                      <td className="p-2.5 font-bold bg-slate-100">Cotizaciones / Requerimientos Web</td>
+                      <td className="p-2.5">{totalLeads} recibidas ({respondedCount} atendidas / {pendingCount} pendientes • {responseRate}% atención)</td>
+                    </tr>
+                    <tr className="border-b border-slate-200">
+                      <td className="p-2.5 font-bold bg-slate-100">Noticias Petroleras Activas</td>
+                      <td className="p-2.5">{safeNews.length} reportes publicados ({vzlaNewsCount} Venezuela / {globalNewsCount} Mercado Mundial)</td>
+                    </tr>
+                    <tr>
+                      <td className="p-2.5 font-bold bg-slate-100">Uso de Nube & Almacenamiento WebP</td>
+                      <td className="p-2.5">{usedMb} MB de 1.024 MB ({storagePct}% ocupado) • {safeMediaLibrary.length} archivos</td>
+                    </tr>
+                  </tbody>
+                </table>
+
+                <h2 className="text-sm font-bold uppercase tracking-wider text-orange-700 mb-2">
+                  2. Mantenimiento & Optimización Técnica Incluida
+                </h2>
+                <ul className="list-disc pl-5 text-xs text-slate-700 space-y-1.5 mb-6">
+                  <li>Compresión automática a WebP y caché de CDN de 1 año en activos multimedia.</li>
+                  <li>Caché de sesión CMS y mercado en tiempo real (BCV, Brent, WTI) para proteger disponibilidad gratuita.</li>
+                  <li>Simulador Reológico EOR conectado con ficha técnica PDF y prellenado de cotizaciones.</li>
+                  <li>Monitoreo continuo de enlaces editoriales y respaldo JSON estructurado de base de datos.</li>
+                </ul>
+
+                <p className="text-[11px] text-slate-500 border-t border-slate-300 pt-3">
+                  Emitido el {new Date().toISOString().split('T')[0]} • Portal Oficial www.cysosenergy.com
+                </p>
+              </div>
+            );
+
+            return (
+              <div className="space-y-6 animate-fadeIn">
+                <div className="p-5 rounded-3xl bg-white/[0.03] border border-white/10 backdrop-blur-md flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                  <div className="flex items-start gap-3">
+                    <BarChart3 className="w-6 h-6 text-flame-400 flex-shrink-0 mt-0.5" />
+                    <div className="space-y-1 text-xs">
+                      <h4 className="font-bold text-white text-sm">Centro de Inteligencia Mensual & Respaldo</h4>
+                      <p className="text-slate-300 font-light">
+                        Resumen ejecutivo de rendimiento web, consumo de Supabase, noticias publicadas y respaldo de base de datos.
+                      </p>
+                    </div>
+                  </div>
+                  <div className="flex flex-wrap gap-2.5">
+                    <button
+                      type="button"
+                      onClick={() => triggerPortalPdfPrint()}
+                      className="px-4 py-2.5 rounded-xl bg-gradient-to-r from-flame-500 to-orange-600 hover:brightness-110 text-white text-xs font-extrabold flex items-center gap-2 shadow-flame-glow cursor-pointer"
+                    >
+                      <Printer className="w-4 h-4" />
+                      <span>Imprimir Reporte Mensual (PDF)</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={handleDownloadJsonBackup}
+                      className="px-4 py-2.5 rounded-xl bg-navy-900 hover:bg-navy-800 border border-white/15 text-slate-200 hover:text-white text-xs font-bold flex items-center gap-2 cursor-pointer"
+                    >
+                      <Download className="w-4 h-4 text-emerald-400" />
+                      <span>Respaldo JSON</span>
+                    </button>
+                  </div>
+                </div>
+
+                {/* KPI Metrics Grid */}
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                  <div className="bg-white/[0.02] border border-white/10 rounded-2xl p-5 space-y-1.5">
+                    <span className="text-[11px] uppercase font-bold text-slate-400">Visitas Totales</span>
+                    <div className="text-2xl font-black text-white font-heading">{(visitStats?.totalVisits || 0).toLocaleString('es-VE')}</div>
+                    <span className="text-[11px] text-emerald-400 font-semibold block">
+                      {(visitStats?.uniqueVisitors || 0).toLocaleString('es-VE')} visitantes únicos
+                    </span>
+                  </div>
+
+                  <div className="bg-white/[0.02] border border-white/10 rounded-2xl p-5 space-y-1.5">
+                    <span className="text-[11px] uppercase font-bold text-slate-400">Leads / Cotizaciones</span>
+                    <div className="text-2xl font-black text-white font-heading">{totalLeads}</div>
+                    <span className="text-[11px] text-amber-400 font-semibold block">
+                      {pendingCount} pendientes • {responseRate}% atendidas
+                    </span>
+                  </div>
+
+                  <div className="bg-white/[0.02] border border-white/10 rounded-2xl p-5 space-y-1.5">
+                    <span className="text-[11px] uppercase font-bold text-slate-400">Noticias Activas</span>
+                    <div className="text-2xl font-black text-white font-heading">{safeNews.length}</div>
+                    <span className="text-[11px] text-sky-400 font-semibold block">
+                      {vzlaNewsCount} Venezuela • {globalNewsCount} Mundial
+                    </span>
+                  </div>
+
+                  <div className="bg-white/[0.02] border border-white/10 rounded-2xl p-5 space-y-1.5">
+                    <span className="text-[11px] uppercase font-bold text-slate-400">Estado Nube & Auth</span>
+                    <div className="text-lg font-black text-emerald-400 font-heading flex items-center gap-1.5">
+                      <ShieldCheck className="w-5 h-5" />
+                      <span>{dbSyncStatus === 'success' ? 'Sincronizado' : dbSyncStatus || 'Activo'}</span>
+                    </div>
+                    <span className="text-[11px] text-slate-400 block">Protección digest + anti-fuerza bruta</span>
+                  </div>
+                </div>
+
+                {/* Supabase Free Plan Quota Health & Baseline Control */}
+                <div className="grid md:grid-cols-2 gap-6">
+                  <div className="bg-white/[0.02] border border-white/10 rounded-3xl p-6 space-y-4">
+                    <div className="flex items-center justify-between">
+                      <h4 className="font-bold text-white text-sm flex items-center gap-2">
+                        <Database className="w-4 h-4 text-sky-400" />
+                        <span>Consumo Storage Supabase (Plan Free 1 GB)</span>
+                      </h4>
+                      <span className="text-xs font-mono text-emerald-400 font-bold">{usedMb} MB / 1024 MB</span>
+                    </div>
+                    <div className="w-full h-3 rounded-full bg-navy-950 border border-white/10 overflow-hidden p-0.5">
+                      <div
+                        className="h-full rounded-full bg-gradient-to-r from-emerald-500 to-sky-400 transition-all"
+                        style={{ width: `${Math.max(2, storagePct)}%` }}
+                      />
+                    </div>
+                    <p className="text-xs text-slate-400 font-light">
+                      {safeMediaLibrary.length} archivos multimedia auditados en el bucket público. Toda nueva imagen se comprime automáticamente a WebP en el navegador antes de subir.
+                    </p>
+                  </div>
+
+                  <div className="bg-white/[0.02] border border-white/10 rounded-3xl p-6 space-y-4">
+                    <h4 className="font-bold text-white text-sm flex items-center gap-2">
+                      <Sliders className="w-4 h-4 text-flame-400" />
+                      <span>Calibrar Contador Histórico de Visitas</span>
+                    </h4>
+                    <div className="flex gap-2">
+                      <input
+                        type="number"
+                        min="1"
+                        placeholder={String(visitStats?.totalVisits || 14280)}
+                        value={baselineInput}
+                        onChange={(e) => setBaselineInput(e.target.value)}
+                        className="flex-1 bg-navy-950 border border-white/10 rounded-xl px-3.5 py-2 text-xs text-white focus:outline-none focus:border-flame-500"
+                      />
+                      <button
+                        type="button"
+                        onClick={async () => {
+                          if (!baselineInput || !updateAnalyticsBaseline) return;
+                          await updateAnalyticsBaseline(baselineInput);
+                          setBaselineInput('');
+                          triggerSaveNotification('✅ Contador histórico actualizado en Supabase.');
+                        }}
+                        className="px-4 py-2 rounded-xl bg-flame-600 hover:bg-flame-500 text-white text-xs font-bold cursor-pointer"
+                      >
+                        Aplicar
+                      </button>
+                    </div>
+                    <p className="text-[11px] text-slate-400 font-light">
+                      Útil para calibrar el historial acumulado si el contador se reinició o migró desde dominio anterior.
+                    </p>
+                  </div>
+                </div>
+
+                {typeof document !== 'undefined' && createPortal(monthlyReportSheet, document.body)}
+              </div>
+            );
+          })()}
         </section>
         </div>
       </main>

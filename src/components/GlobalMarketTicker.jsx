@@ -1,78 +1,38 @@
-import React, { useState, useEffect } from 'react';
-import { TrendingUp, TrendingDown, DollarSign } from 'lucide-react';
+siimport React, { useState, useEffect } from 'react';
+import { TrendingUp, TrendingDown } from 'lucide-react';
+import { fetchMarketSnapshot, getCachedMarketSnapshot } from '../services/marketService';
 
 export const GlobalMarketTicker = () => {
+  const initialMarket = getCachedMarketSnapshot();
   const [blink, setBlink] = useState(false);
-  const [brent, setBrent] = useState(106.75);
-  const [wti, setWti] = useState(94.36);
-  
+  const [brent, setBrent] = useState(parseFloat(initialMarket.brent) || 92.85);
+  const [wti, setWti] = useState(parseFloat(initialMarket.wti) || 84.25);
+
   const [brentTrend, setBrentTrend] = useState('up');
   const [wtiTrend, setWtiTrend] = useState('up');
-  
-  const API_NINJAS_KEY = 'zEpNoe8ZEVv9s7vkWZsHZiuC2a83Mt8wH4MeEcyl'; 
-  
-  // Real-time BCV rates
-  const [usdBcv, setUsdBcv] = useState('...');
-  const [eurBcv, setEurBcv] = useState('...');
-  
-  // Fetch real BCV and Oil rates on mount
-  useEffect(() => {
-    const fetchRates = async () => {
-      try {
-        const [usdRes, eurRes] = await Promise.all([
-          fetch('https://ve.dolarapi.com/v1/dolares/oficial'),
-          fetch('https://ve.dolarapi.com/v1/euros/oficial')
-        ]);
-        if (usdRes.ok) {
-          const usdData = await usdRes.json();
-          setUsdBcv(usdData.promedio.toFixed(2).replace('.', ','));
-        }
-        if (eurRes.ok) {
-          const eurData = await eurRes.json();
-          setEurBcv(eurData.promedio.toFixed(2).replace('.', ','));
-        }
-      } catch (error) {
-        console.error('Error fetching BCV rates:', error);
-      }
 
-      if (API_NINJAS_KEY !== 'TU_API_KEY_AQUI') {
-        try {
-          const [brentRes, wtiRes] = await Promise.all([
-            fetch('https://api.api-ninjas.com/v1/commodityprice?name=brent_crude_oil', {
-              headers: { 'X-Api-Key': API_NINJAS_KEY }
-            }),
-            fetch('https://api.api-ninjas.com/v1/commodityprice?name=wti_crude_oil', {
-              headers: { 'X-Api-Key': API_NINJAS_KEY }
-            })
-          ]);
-          
-          if (brentRes.ok) {
-            const brentData = await brentRes.json();
-            setBrent(brentData.price);
-          }
-          if (wtiRes.ok) {
-            const wtiData = await wtiRes.json();
-            setWti(wtiData.price);
-          }
-        } catch (error) {
-          console.error('Error fetching Oil rates:', error);
-        }
-      }
+  // Real-time BCV rates
+  const [usdBcv, setUsdBcv] = useState(initialMarket.usdBcv || '...');
+  const [eurBcv, setEurBcv] = useState(initialMarket.eurBcv || '...');
+
+  // Fetch shared cached BCV and Oil rates on mount
+  useEffect(() => {
+    let active = true;
+    fetchMarketSnapshot().then((snap) => {
+      if (!active || !snap) return;
+      if (snap.usdBcv) setUsdBcv(snap.usdBcv);
+      if (snap.eurBcv) setEurBcv(snap.eurBcv);
+      if (snap.brent) setBrent(parseFloat(snap.brent) || 92.85);
+      if (snap.wti) setWti(parseFloat(snap.wti) || 84.25);
+    });
+    return () => {
+      active = false;
     };
-    fetchRates();
   }, []);
 
   useEffect(() => {
     const interval = setInterval(() => {
       setBlink(true);
-      if (API_NINJAS_KEY === 'TU_API_KEY_AQUI') {
-        const brentDelta = (Math.random() * 0.4 - 0.2);
-        const wtiDelta = (Math.random() * 0.4 - 0.2);
-        setBrent(prev => +(prev + brentDelta).toFixed(2));
-        setWti(prev => +(prev + wtiDelta).toFixed(2));
-        setBrentTrend(Math.random() > 0.5 ? 'up' : 'down');
-        setWtiTrend(Math.random() > 0.5 ? 'up' : 'down');
-      }
       setTimeout(() => setBlink(false), 800);
     }, 5000);
     return () => clearInterval(interval);
@@ -131,7 +91,7 @@ export const GlobalMarketTicker = () => {
         <span className="font-bold text-slate-400">CESTA OPEP</span>
         <span className="font-mono font-black text-white">$104.50</span>
       </div>
-      
+
       <div className="w-px h-4 bg-slate-700 flex-shrink-0" />
     </div>
   );
@@ -140,7 +100,7 @@ export const GlobalMarketTicker = () => {
     <div className="w-full bg-navy-950/95 backdrop-blur-md border-b border-white/10 text-xs py-1.5 shadow-lg overflow-hidden relative z-[60] flex items-center justify-between">
       {/* Subtle Glow */}
       <div className="absolute inset-0 bg-gradient-to-r from-emerald-500/5 via-transparent to-emerald-500/5 pointer-events-none" />
-      
+
       <style>
         {`
           @keyframes wallstreet-scroll {
@@ -157,7 +117,7 @@ export const GlobalMarketTicker = () => {
           }
         `}
       </style>
-      
+
       {/* Constrained Ticker Window */}
       <div className="overflow-hidden w-full relative">
         <div className="ticker-track">

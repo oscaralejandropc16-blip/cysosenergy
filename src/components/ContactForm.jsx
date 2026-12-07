@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useCms } from '../context/CmsContext';
 import { OperationalMapShowcase } from './OperationalMapShowcase';
 import { 
@@ -6,17 +6,22 @@ import {
   Instagram, ExternalLink, MessageSquare, Sparkles, Navigation, 
   Activity, ShieldCheck, Flame, Radio, ArrowRight, PhoneCall, Check,
   Compass, Map as MapIcon, Globe, Clock, FileText, CheckCircle, Zap,
-  Beaker, Truck, Wrench
+  Beaker, Truck, Wrench, ShieldAlert
 } from 'lucide-react';
 
 export const ContactForm = () => {
   const { addMessage, companyInfo } = useCms();
   const [submitted, setSubmitted] = useState(false);
   const [createdId, setCreatedId] = useState('');
+  const [lastSubmitted, setLastSubmitted] = useState(null);
   const [loading, setLoading] = useState(false);
-  const [captchaParams, setCaptchaParams] = useState({ num1: Math.floor(Math.random() * 10) + 1, num2: Math.floor(Math.random() * 10) + 1 });
+  const [captchaParams, setCaptchaParams] = useState(() => ({
+    num1: Math.floor(Math.random() * 8) + 2,
+    num2: Math.floor(Math.random() * 8) + 1
+  }));
   const [captchaAnswer, setCaptchaAnswer] = useState('');
   const [captchaError, setCaptchaError] = useState(false);
+  const [prefillBadge, setPrefillBadge] = useState('');
   const [selectedHub, setSelectedHub] = useState('maturin');
   const [mapViewMode, setMapViewMode] = useState('radar');
 
@@ -47,6 +52,41 @@ export const ContactForm = () => {
     message: ''
   });
 
+  useEffect(() => {
+    const applyPrefill = (payload) => {
+      if (!payload || !payload.summary) return;
+      setSubmitted(false);
+      setFormData((prev) => ({
+        ...prev,
+        service: payload.service || 'Química de Producción EOR',
+        message: payload.summary
+      }));
+      if (payload.badge) setPrefillBadge(payload.badge);
+    };
+
+    try {
+      const savedPrefill = sessionStorage.getItem('cysos_eor_quote_prefill');
+      if (savedPrefill) {
+        applyPrefill(JSON.parse(savedPrefill));
+        sessionStorage.removeItem('cysos_eor_quote_prefill');
+      }
+    } catch {
+      // Ignore storage errors
+    }
+
+    const onPrefillEvent = (ev) => {
+      applyPrefill(ev.detail);
+      try {
+        sessionStorage.removeItem('cysos_eor_quote_prefill');
+      } catch {
+        // Ignore
+      }
+    };
+
+    window.addEventListener('cysos-prefill-quote', onPrefillEvent);
+    return () => window.removeEventListener('cysos-prefill-quote', onPrefillEvent);
+  }, []);
+
   const handleChange = (e) => {
     const { name, value } = e.target;
     setFormData((prev) => ({ ...prev, [name]: value }));
@@ -58,13 +98,33 @@ export const ContactForm = () => {
 
   const handleSubmit = (e) => {
     e.preventDefault();
+    const expected = captchaParams.num1 + captchaParams.num2;
+    if (parseInt(captchaAnswer, 10) !== expected) {
+      setCaptchaError(true);
+      setCaptchaAnswer('');
+      setCaptchaParams({
+        num1: Math.floor(Math.random() * 8) + 2,
+        num2: Math.floor(Math.random() * 8) + 1
+      });
+      return;
+    }
+
+    setCaptchaError(false);
     setLoading(true);
+    const snapshot = { ...formData };
 
     setTimeout(() => {
-      const result = addMessage(formData);
+      const result = addMessage(snapshot);
       setCreatedId(result.id);
+      setLastSubmitted({ ...snapshot, id: result.id });
       setLoading(false);
       setSubmitted(true);
+      setPrefillBadge('');
+      setCaptchaAnswer('');
+      setCaptchaParams({
+        num1: Math.floor(Math.random() * 8) + 2,
+        num2: Math.floor(Math.random() * 8) + 1
+      });
       setFormData({
         name: '',
         company: '',
@@ -74,7 +134,31 @@ export const ContactForm = () => {
         location: 'Sede Central & Base Maturín (Monagas, Venezuela)',
         message: ''
       });
-    }, 500);
+    }, 350);
+  };
+
+  const buildWhatsAppDispatchUrl = () => {
+    const rawPhone = (companyInfo?.telefonos || '04129486249').replace(/[^0-9]/g, '');
+    const waPhone = rawPhone.startsWith('58') ? rawPhone : `58${rawPhone.replace(/^0/, '')}`;
+    const d = lastSubmitted || {};
+    const text =
+      `*NUEVA COTIZACIÓN WEB CYSOS ENERGY (#${createdId})*\n` +
+      `👤 *Contacto:* ${d.name}\n` +
+      `🏢 *Empresa:* ${d.company}\n` +
+      `🛢️ *Servicio:* ${d.service}\n` +
+      `📧 *Correo:* ${d.email} | 📱 ${d.phone}\n` +
+      `📝 *Detalle:* ${d.message || 'Sin detalles adicionales'}`;
+    return `https://wa.me/${waPhone}?text=${encodeURIComponent(text)}`;
+  };
+
+  const buildMailtoDispatchUrl = () => {
+    const targetEmail = companyInfo?.email || 'gerencia@cysosenergy.com';
+    const d = lastSubmitted || {};
+    const subject = encodeURIComponent(`Cotización Web #${createdId} — ${d.company || 'Cliente'} (${d.service})`);
+    const body = encodeURIComponent(
+      `Ticket: #${createdId}\nNombre: ${d.name}\nEmpresa: ${d.company}\nCorreo: ${d.email}\nTeléfono: ${d.phone}\nServicio: ${d.service}\n\nRequerimiento:\n${d.message || ''}`
+    );
+    return `mailto:${targetEmail}?subject=${subject}&body=${body}`;
   };
 
   return (
@@ -139,23 +223,50 @@ export const ContactForm = () => {
                 <p className="text-[13px] text-slate-400 font-light">
                   Nuestros ingenieros comerciales le contactarán en menos de 24 horas con una propuesta.
                 </p>
+                {prefillBadge && (
+                  <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-flame-500/10 border border-flame-500/30 text-flame-300 text-[11px] font-semibold mt-1">
+                    <Sparkles className="w-3.5 h-3.5 text-flame-400" />
+                    <span>Simulador EOR cargado: {prefillBadge}</span>
+                  </div>
+                )}
               </div>
 
               {/* SUCCESS CONFIRMATION MODAL */}
               {submitted ? (
-                <div className="py-12 px-6 rounded-2xl bg-slate-900 border border-emerald-500/40 text-center space-y-5">
+                <div className="py-10 px-6 rounded-2xl bg-slate-900 border border-emerald-500/40 text-center space-y-5">
                   <div className="w-16 h-16 rounded-full bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 flex items-center justify-center mx-auto shadow-lg">
                     <CheckCircle2 className="w-8 h-8" />
                   </div>
                   <div className="space-y-2">
-                    <h4 className="text-xl font-black text-white font-heading">¡Recibido!</h4>
+                    <h4 className="text-xl font-black text-white font-heading">¡Requerimiento Registrado!</h4>
                     <p className="text-sm text-slate-300 max-w-md mx-auto leading-relaxed font-light">
-                      Su ticket es el <strong className="text-flame-400 font-mono">#{createdId}</strong>.
+                      Su ticket es el <strong className="text-flame-400 font-mono">#{createdId}</strong>. Guardado en nuestro sistema corporativo.
                     </p>
                   </div>
+
+                  <div className="flex flex-col sm:flex-row gap-2.5 justify-center pt-1">
+                    <a
+                      href={buildWhatsAppDispatchUrl()}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold flex items-center justify-center gap-2 transition-colors font-heading shadow-lg"
+                    >
+                      <MessageSquare className="w-4 h-4" />
+                      <span>Notificar por WhatsApp</span>
+                    </a>
+                    <a
+                      href={buildMailtoDispatchUrl()}
+                      className="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-white text-xs font-bold flex items-center justify-center gap-2 transition-colors font-heading"
+                    >
+                      <Mail className="w-4 h-4 text-flame-400" />
+                      <span>Enviar Copia por Correo</span>
+                    </a>
+                  </div>
+
                   <button
+                    type="button"
                     onClick={() => setSubmitted(false)}
-                    className="px-6 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-white text-xs font-bold transition-colors font-heading"
+                    className="px-5 py-2 rounded-xl bg-transparent hover:bg-white/5 text-slate-400 hover:text-white text-xs font-semibold transition-colors font-heading"
                   >
                     Enviar otra solicitud
                   </button>
@@ -226,8 +337,36 @@ export const ContactForm = () => {
                     <div className="absolute top-3.5 left-4 pointer-events-none">
                       <FileText className="w-4 h-4 text-slate-500 group-focus-within:text-flame-400 transition-colors" />
                     </div>
-                    <textarea name="details" placeholder="Detalles del requerimiento (tipo de crudo, caudal, etc)..." value={formData.details} onChange={handleChange} className="w-full h-full modern-glass-input rounded-xl py-3 pl-11 pr-4 text-[13px] font-medium text-white placeholder-slate-500 leading-relaxed outline-none resize-none"></textarea>
+                    <textarea name="message" placeholder="Detalles del requerimiento (tipo de crudo, caudal, etc)..." value={formData.message} onChange={handleChange} className="w-full h-full modern-glass-input rounded-xl py-3 pl-11 pr-4 text-[13px] font-medium text-white placeholder-slate-500 leading-relaxed outline-none resize-none"></textarea>
                   </div>
+
+                  {/* Anti-spam verification */}
+                  <div className="p-3 rounded-xl bg-slate-900/70 border border-white/10 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2.5">
+                    <label className="text-xs text-slate-300 font-medium flex items-center gap-2">
+                      <ShieldCheck className="w-4 h-4 text-emerald-400 flex-shrink-0" />
+                      <span>Verificación rápida: ¿Cuánto es <strong className="text-white font-mono">{captchaParams.num1} + {captchaParams.num2}</strong>?</span>
+                    </label>
+                    <input
+                      type="number"
+                      required
+                      inputMode="numeric"
+                      value={captchaAnswer}
+                      onChange={(e) => {
+                        setCaptchaAnswer(e.target.value);
+                        if (captchaError) setCaptchaError(false);
+                      }}
+                      placeholder="Resp."
+                      className={`w-full sm:w-24 modern-glass-input rounded-lg py-1.5 px-3 text-xs font-bold text-center text-white outline-none ${
+                        captchaError ? 'border-red-500/70' : ''
+                      }`}
+                    />
+                  </div>
+                  {captchaError && (
+                    <p className="text-[11px] text-red-400 font-semibold flex items-center gap-1.5">
+                      <ShieldAlert className="w-3.5 h-3.5" />
+                      <span>Respuesta incorrecta en la verificación. Intenta nuevamente.</span>
+                    </p>
+                  )}
 
                   {/* Submit Action */}
                   <button type="submit" disabled={loading} className="group relative w-full py-3.5 mt-2 rounded-xl text-sm font-black uppercase tracking-widest text-white bg-gradient-to-r from-flame-600 to-orange-500 hover:from-flame-500 hover:to-orange-400 transition-all shadow-[0_0_20px_rgba(234,88,12,0.3)] hover:shadow-[0_0_30px_rgba(234,88,12,0.5)] hover:-translate-y-0.5 disabled:opacity-50 flex items-center justify-center gap-2 overflow-hidden shrink-0">
