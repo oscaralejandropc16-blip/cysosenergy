@@ -1,4 +1,4 @@
-siimport React, { useState, useEffect } from 'react';
+import React, { useState, useEffect } from 'react';
 import { TrendingUp, TrendingDown } from 'lucide-react';
 import { fetchMarketSnapshot, getCachedMarketSnapshot } from '../services/marketService';
 
