@@ -74,13 +74,13 @@ export const PressRoomPage = ({ onReturnToHome, onOpenArticle, onOpenDossier }) 
   };
 
   const breakingAlerts = [
-    'Ataques a tanqueros frente a Fuyaira (EAU) sacuden el comercio marítimo e impulsan el Brent cerca de $93',
-    'PDVSA reactiva destilación en la refinería Amuay y eleva el procesamiento interno hasta 500.000 bpd',
-    'Saudi Aramco recorta precios oficiales de venta para Asia en enero a descuentos mínimos desde 2003',
-    'ExxonMobil inspecciona Petrosinovensa y activos extrapesados en la Faja del Orinoco evaluando su retorno',
-    'Inventarios de EE.UU. suben 3,3 millones de barriles y competencia del Merey presiona al crudo WCS',
-    'Eni inicia perforación del pozo MPJ7_07 en Junín-5 tras casi diez años y apunta a 200.000 bpd en 2028',
-    'Chevron asigna $520M para Venezuela en 2027 y Continental Resources sella acuerdo en Ayacucho 2'
+    'Venezuela supera meta oficial y alcanza 1.303.000 bpd de producción petrolera, máximo desde 2019',
+    'OPEP reporta en diciembre ajuste saudí a 9,3 millones de bpd mientras el Brent cotiza en torno a $84',
+    'Agencia Internacional de Energía reporta caída de 2,3 millones bpd en oferta global y recorta superávit 2027',
+    'Chevron adjudica a SLB contratos de tres años para Petroboscán, Petropiar y Petroindependencia',
+    'PDVSA y Ecopetrol firman memorando para rehabilitar el gasoducto binacional Antonio Ricaurte',
+    'Exportaciones del Golfo Pérsico recuperan 94% de su volumen pese a tensiones marítimas en Ormuz',
+    'Eni inicia perforación en Junín-5 y Continental Resources sella acuerdo en el bloque Ayacucho 2'
   ];
 
   return (

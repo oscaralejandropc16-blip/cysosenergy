@@ -11,10 +11,10 @@ const API_NINJAS_KEY = 'zEpNoe8ZEVv9s7vkWZsHZiuC2a83Mt8wH4MeEcyl';
 const DEFAULT_SNAPSHOT = {
   usdBcv: '854,46',
   eurBcv: '974,06',
-  brent: '92.85',
-  wti: '84.25',
-  merey: '84.70',
-  opep: '92.10',
+  brent: '84.10',
+  wti: '77.25',
+  merey: '75.80',
+  opep: '73.07',
   fetchedAt: 0
 };
 

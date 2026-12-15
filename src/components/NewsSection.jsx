@@ -84,18 +84,18 @@ export const NewsSection = ({ onOpenFullPressRoom, onOpenArticle }) => {
     { label: 'USD BCV', price: `Bs. ${usdBcv}`, change: 'OFICIAL', isUp: true },
     { label: 'EUR BCV', price: `Bs. ${eurBcv}`, change: 'OFICIAL', isUp: true },
     { label: 'CESTA OPEP', price: `$${initialMarket.opep} USD`, change: 'REFERENCIA', isUp: true },
-    { label: 'PRODUCCIÓN VE', price: '1.242.000 BPD', change: '+32.1% YTD', isUp: true },
-    { label: 'META 2026', price: '1.300.000 BPD', change: 'En curso', isUp: true },
+    { label: 'PRODUCCIÓN VE', price: '1.303.000 BPD', change: 'MÁXIMO 2019', isUp: true },
+    { label: 'META 2026', price: '1.300.000 BPD', change: 'SUPERADA', isUp: true },
   ];
 
   const breakingAlerts = [
-    'Ataques a tanqueros frente a Fuyaira (EAU) sacuden el comercio marítimo y llevan al Brent cerca de $93',
-    'PDVSA reactiva destilación en la refinería Amuay y eleva el procesamiento interno a 500.000 bpd',
-    'Saudi Aramco recorta precios oficiales de crudo para Asia en enero a descuentos récord desde 2003',
-    'ExxonMobil inspecciona proyectos extrapesados en la Faja del Orinoco evaluando su posible retorno',
-    'Inventarios en EE.UU. suben en 3,3 millones de barriles y crudo venezolano presiona diferencial WCS',
-    'Eni inicia perforación del primer pozo nuevo en casi diez años en el bloque Junín-5 rumbo a 200.000 bpd',
-    'Chevron fija presupuesto 2027 con $520 millones para Venezuela y récord mensual de 325.000 bpd exportados'
+    'Venezuela supera meta oficial y alcanza 1.303.000 bpd de producción petrolera al cierre de 2026',
+    'OPEP reporta en su informe de diciembre ajuste saudí a 9,3 millones de bpd mientras el Brent ronda los $84',
+    'AIE registra caída de 2,3 millones de bpd en oferta mundial y recorta previsión de superávit 2027',
+    'Chevron adjudica a SLB contratos multianuales para reactivar perforación en Petroboscán, Petropiar y Petroindependencia',
+    'PDVSA y Ecopetrol suscriben memorando para reactivar el gasoducto binacional Antonio Ricaurte',
+    'Exportaciones del Golfo Pérsico recuperan 94% pese a incidentes en Ormuz mientras China modera compras',
+    'Eni perfora pozo MPJ7_07 en Junín-5 y ExxonMobil evalúa activos en la Faja Petrolífera del Orinoco'
   ];
 
   return (

@@ -5,8 +5,8 @@ import { fetchMarketSnapshot, getCachedMarketSnapshot } from '../services/market
 export const GlobalMarketTicker = () => {
   const initialMarket = getCachedMarketSnapshot();
   const [blink, setBlink] = useState(false);
-  const [brent, setBrent] = useState(parseFloat(initialMarket.brent) || 92.85);
-  const [wti, setWti] = useState(parseFloat(initialMarket.wti) || 84.25);
+  const [brent, setBrent] = useState(parseFloat(initialMarket.brent) || 84.10);
+  const [wti, setWti] = useState(parseFloat(initialMarket.wti) || 77.25);
 
   const [brentTrend, setBrentTrend] = useState('up');
   const [wtiTrend, setWtiTrend] = useState('up');
@@ -22,8 +22,8 @@ export const GlobalMarketTicker = () => {
       if (!active || !snap) return;
       if (snap.usdBcv) setUsdBcv(snap.usdBcv);
       if (snap.eurBcv) setEurBcv(snap.eurBcv);
-      if (snap.brent) setBrent(parseFloat(snap.brent) || 92.85);
-      if (snap.wti) setWti(parseFloat(snap.wti) || 84.25);
+      if (snap.brent) setBrent(parseFloat(snap.brent) || 84.10);
+      if (snap.wti) setWti(parseFloat(snap.wti) || 77.25);
     });
     return () => {
       active = false;

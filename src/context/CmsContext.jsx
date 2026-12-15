@@ -225,6 +225,78 @@ const INITIAL_ALLIANCES = [
 
 const INITIAL_NEWS = [
   {
+    id: 'news-opep-momr-ajuste-saudi-brent-84-dic-2026',
+    category: 'mundial',
+    source: 'OPEP MOMR / Reuters / Oil & Gas Middle East',
+    tag: 'OPEP & Mercados',
+    date: '2026-12-15',
+    title: 'OPEP reporta en su informe de diciembre ajuste saudí a 9,3 millones de bpd mientras el Brent oscila en torno a $84',
+    summary: 'El Reporte Mensual del Mercado Petrolero (MOMR) de diciembre confirmó un descenso superior al 10% en el bombeo de Arabia Saudita en noviembre, mientras futuros de Brent cotizan cerca de $83,30-$84,80 y WTI sobre $77.',
+    content: 'En su Informe Mensual del Mercado Petrolero (MOMR) publicado el 14 de diciembre de 2026, la OPEP detalló que Arabia Saudita redujo su extracción de noviembre hasta unos 9,3 millones de barriles diarios en medio de cuellos de botella regionales en infraestructura y navegación. Pese a estos riesgos de suministro, en las sesiones del 14 y 15 de diciembre los futuros de crudo Brent retrocedieron hacia la zona de $83,26-$84,78 por barril y el WTI ronda $76,96-$77,52, con los operadores ponderando la menor liquidez decembrina frente a proyecciones de superávit global para 2027 (tras promedios mensuales de referencia en noviembre de $73,07 para la Cesta OPEP y $73,13 en Brent).',
+    mediaUrl: 'https://rdfprgvlwemgoeqlmcna.supabase.co/storage/v1/object/public/media/noticia_opep_momr_dic15_2026.webp',
+    mediaType: 'image'
+  },
+  {
+    id: 'news-venezuela-produccion-1303mil-bpd-dic-2026',
+    category: 'venezuela',
+    source: 'Finanzas Digital / El Nacional / BNamericas',
+    tag: 'Producción Nacional',
+    date: '2026-12-14',
+    title: 'Venezuela supera su meta oficial al alcanzar 1.303.000 bpd de producción petrolera al cierre de 2026',
+    summary: 'El Ejecutivo confirmó el 13 de diciembre el nivel de bombeo más alto desde marzo de 2019, combinando operaciones directas de PDVSA y alianzas mixtas con socias como Chevron.',
+    content: 'La presidenta encargada, Delcy Rodríguez, anunció el domingo 13 de diciembre de 2026 que la industria venezolana de hidrocarburos alcanzó los 1.303.000 barriles diarios, superando la meta de 1,3 millones trazada por PDVSA para fin de año y marcando su cota más elevada desde marzo de 2019. De acuerdo con el balance operativo expuesto por PDVSA, la estatal aporta aproximadamente 60% del volumen nacional y el resto proviene de empresas mixtas encabezadas por Chevron (~300.000 bpd). Por su parte, el informe mensual de la OPEP situó el promedio de crudo negro de fuentes secundarias en 1,148 millones de bpd en noviembre al excluir condensados e hidrocarburos blancos incluidos en el reporte integral venezolano.',
+    mediaUrl: 'https://rdfprgvlwemgoeqlmcna.supabase.co/storage/v1/object/public/media/noticia_venezuela_1303mil_bpd_dic2026.webp',
+    mediaType: 'image'
+  },
+  {
+    id: 'news-aie-caida-oferta-global-superavit-dic-2026',
+    category: 'mundial',
+    source: 'Agencia Internacional de Energía (AIE) / ForexFactory',
+    tag: 'Balance Global AIE',
+    date: '2026-12-13',
+    title: 'AIE reporta desplome de 2,3 millones de bpd en oferta global y recorta en un tercio previsión de superávit 2027',
+    summary: 'El informe de diciembre de la Agencia Internacional de Energía ubica la oferta mundial de noviembre en 103,1 millones de bpd tras ataques a refinerías rusas y disrupciones en Medio Oriente.',
+    content: 'El Reporte del Mercado Petrolero publicado el 11 de diciembre de 2026 por la Agencia Internacional de Energía (AIE) reveló que el suministro mundial de petróleo cayó en 2,3 millones de barriles diarios durante noviembre hasta 103,1 millones de bpd, borrando las ganancias de octubre por incidentes contra infraestructura energética en Medio Oriente y refinerías en Rusia. Debido al choque productivo y a la debilidad estacional —con una contracción estimada de 2,7 millones de bpd en la demanda del cuarto trimestre—, la AIE redujo en un tercio su proyección de exceso de oferta para 2027, situándola en 2,5 millones de barriles diarios.',
+    mediaUrl: 'https://rdfprgvlwemgoeqlmcna.supabase.co/storage/v1/object/public/media/noticia_aie_oferta_global_dic2026.webp',
+    mediaType: 'image'
+  },
+  {
+    id: 'news-pdvsa-ecopetrol-gasoducto-ricaurte-dic-2026',
+    category: 'venezuela',
+    source: 'EnergyNews / Venezuelanalysis',
+    tag: 'Gas Binacional & PDVSA',
+    date: '2026-12-12',
+    title: 'PDVSA y Ecopetrol suscriben memorando para reactivar el gasoducto Antonio Ricaurte y estudiar campos conjuntos',
+    summary: 'Ambas estatales firmaron un acuerdo técnico preliminar para rehabilitar la interconexión gasífera transfronteriza y evaluar oportunidades de producción compartida sujetas a licencias.',
+    content: 'Petróleos de Venezuela (PDVSA) y la colombiana Ecopetrol firmaron el 11 de diciembre de 2026 un memorando de entendimiento orientado a evaluar áreas conjuntas de producción de hidrocarburos y planificar la rehabilitación técnica del gasoducto binacional Antonio Ricaurte. La hoja de ruta contempla diagnósticos de integridad mecánica en el ducto fronterizo y coordinación regulatoria, quedando el despliegue de obras y flujos comerciales sujeto a las autorizaciones técnicas y licencias estadounidenses aplicables.',
+    mediaUrl: 'https://rdfprgvlwemgoeqlmcna.supabase.co/storage/v1/object/public/media/noticia_pdvsa_ecopetrol_gasoducto_dic2026.webp',
+    mediaType: 'image'
+  },
+  {
+    id: 'news-golfo-persico-flujos-94-ormuz-china-dic-2026',
+    category: 'mundial',
+    source: 'EIA / gCaptain / Nasdaq / Columbia CGEP',
+    tag: 'Comercio Marítimo & China',
+    date: '2026-12-11',
+    title: 'Exportaciones del Golfo Pérsico sostienen 94% de su volumen pese a ataques en Ormuz mientras China modera compras',
+    summary: 'Operadores marítimos mantienen el despacho regional mediante rutas de trasbordo y buques lanzadera, en un mercado atento al ritmo de compras estratégicas de refinerías chinas.',
+    content: 'A pesar de reportes sobre detonaciones de minas navales e impactos contra embarcaciones comerciales y metaneros en el sector oriental del Estrecho de Ormuz, datos recopilados por la EIA y firmas navieras muestran que las exportaciones petroleras del Golfo Pérsico (excluyendo Irán) recuperaron cerca del 94% de sus niveles previos gracias al esquema de buques lanzadera y transferencias buque-a-buque. Paralelamente, centros de estudio como Oxford Energy analizaron el papel de China como estabilizador tácito de precios tras ajustar sus compras de crudo importado y reservas estratégicas durante el segundo semestre.',
+    mediaUrl: 'https://rdfprgvlwemgoeqlmcna.supabase.co/storage/v1/object/public/media/noticia_golfo_flujos_ormuz_dic2026.webp',
+    mediaType: 'image'
+  },
+  {
+    id: 'news-chevron-slb-contratos-perforacion-zulia-faja-dic-2026',
+    category: 'venezuela',
+    source: 'Rigzone / Nasdaq',
+    tag: 'Perforación & SLB / Chevron',
+    date: '2026-12-10',
+    title: 'Chevron adjudica a SLB contratos multianuales para reactivar perforación en Petroboscán y extender servicios en la Faja',
+    summary: 'Los acuerdos por tres años contemplan reanudar campañas de perforación en Zulia (Petroboscán) y prolongar operaciones de pozos en las empresas mixtas Petropiar y Petroindependencia.',
+    content: 'La proveedora global de servicios petroleros SLB (Schlumberger) anunció el 10 de diciembre de 2026 la obtención de nuevos contratos y extensiones operativas adjudicadas por Chevron en Venezuela. El paquete incluye un acuerdo de tres años para reiniciar operaciones de perforación en el campo pesado Petroboscán, ubicado en el estado Zulia —donde Chevron posee 39,2% de participación—, junto con la prórroga por tres años de servicios de construcción y atención de pozos en las empresas mixtas Petropiar y Petroindependencia en la Faja Petrolífera del Orinoco.',
+    mediaUrl: 'https://rdfprgvlwemgoeqlmcna.supabase.co/storage/v1/object/public/media/noticia_chevron_slb_contratos_dic2026.webp',
+    mediaType: 'image'
+  },
+  {
     id: 'news-fuyaira-ataques-tanqueros-brent-93-dic-2026',
     category: 'mundial',
     source: 'Argus Media / gCaptain / The Star',
