@@ -81,23 +81,40 @@ export const Hero = ({ onOpenDossier }) => {
     { id: 'bpd', label: 'BARRILES FLUIDIZADOS', value: 120000, prefix: '+', suffix: 'BPD', desc: 'Optimización de flujo en oleoductos' }
   ];
 
+  const preferReducedVideo = (() => {
+    try {
+      return Boolean(navigator.connection?.saveData);
+    } catch {
+      return false;
+    }
+  })();
+
   return (
     <section id="inicio" className="relative pt-24 pb-6 sm:pt-28 sm:pb-8 bg-navy-950 min-h-screen flex flex-col justify-between overflow-hidden">
 
       {/* DYNAMIC CMS CINEMATIC VIDEO BACKGROUND */}
       <div className="absolute inset-0 z-0 overflow-hidden">
-        <video
-          key={currentHero.videoUrl || '/videos/IMG_7557.mp4'}
-          autoPlay
-          loop
-          muted
-          playsInline
-          preload="auto"
-          poster={currentHero.posterUrl || '/images/IMG_7549.jpg'}
-          className="w-full h-full object-cover object-center filter brightness-[1.05] contrast-[1.05] saturate-[1.1] transform"
-        >
-          <source src={currentHero.videoUrl || '/videos/IMG_7557.mp4'} type="video/mp4" />
-        </video>
+        {preferReducedVideo ? (
+          <img
+            src={currentHero.posterUrl || '/images/IMG_7549.jpg'}
+            alt="Operaciones CYSOS ENERGY"
+            decoding="async"
+            className="w-full h-full object-cover object-center filter brightness-[1.05] contrast-[1.05] saturate-[1.1]"
+          />
+        ) : (
+          <video
+            key={currentHero.videoUrl || '/videos/IMG_7557.mp4'}
+            autoPlay
+            loop
+            muted
+            playsInline
+            preload="metadata"
+            poster={currentHero.posterUrl || '/images/IMG_7549.jpg'}
+            className="w-full h-full object-cover object-center filter brightness-[1.05] contrast-[1.05] saturate-[1.1] transform"
+          >
+            <source src={currentHero.videoUrl || '/videos/IMG_7557.mp4'} type="video/mp4" />
+          </video>
+        )}
 
         {/* Soft edge gradient: darkens top for navbar and bottom for KPI bar, keeping the entire center video completely clear and vivid */}
         <div className="absolute inset-0 bg-gradient-to-b from-navy-950/70 via-transparent to-navy-950/85 pointer-events-none" />

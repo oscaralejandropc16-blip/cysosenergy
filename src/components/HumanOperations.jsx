@@ -408,13 +408,14 @@ export const HumanOperations = () => {
 
             <div className="relative aspect-video bg-black flex items-center justify-center overflow-hidden">
               <video
-                key={companyInfo?.operationsVideoUrl || "/videos/maniobra.mp4"}
+                key={(companyInfo?.operationsVideoUrl && !companyInfo.operationsVideoUrl.includes('/videos/maniobra.mp4')) ? companyInfo.operationsVideoUrl : '/videos/IMG_7557.mp4'}
                 controls
                 autoPlay
+                preload="metadata"
                 className="w-full h-full object-contain"
                 poster="/images/cysos_casco_pov.jpg"
               >
-                <source src={companyInfo?.operationsVideoUrl || "/videos/maniobra.mp4"} type="video/mp4" />
+                <source src={(companyInfo?.operationsVideoUrl && !companyInfo.operationsVideoUrl.includes('/videos/maniobra.mp4')) ? companyInfo.operationsVideoUrl : '/videos/IMG_7557.mp4'} type="video/mp4" />
               </video>
             </div>
           </div>

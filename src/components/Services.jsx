@@ -126,6 +126,8 @@ export const Services = () => {
                 <img 
                   src={currentDivision.image} 
                   alt={currentDivision.title}
+                  loading="lazy"
+                  decoding="async"
                   className="w-full h-full object-cover filter brightness-[0.6] contrast-[1.1]" 
                 />
               )}

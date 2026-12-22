@@ -161,6 +161,8 @@ export const RecentOperations = ({ onOpenDossier }) => {
               <img
                 src="/images/IMG_7549.jpg"
                 alt="Operaciones en Campo"
+                loading="lazy"
+                decoding="async"
                 className="w-full h-full object-cover group-hover/video:scale-105 transition-transform duration-700 filter brightness-90"
               />
               <div className="absolute inset-0 bg-gradient-to-t from-navy-950 via-navy-950/30 to-transparent" />
@@ -266,6 +268,8 @@ export const RecentOperations = ({ onOpenDossier }) => {
                   <img
                     src={op.imageUrl}
                     alt={op.title}
+                    loading="lazy"
+                    decoding="async"
                     className="w-full h-full object-cover group-hover/thumb:scale-105 transition-transform duration-700 filter brightness-90 group-hover/thumb:brightness-100"
                   />
                   <div className="absolute inset-0 bg-gradient-to-t from-navy-950 via-navy-950/20 to-transparent" />

@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { useCms } from '../context/CmsContext';
 import { Logo } from './Logo';
 import { Instagram, ExternalLink, Play, X, CheckCircle2, Sparkles, ArrowRight } from 'lucide-react';
@@ -6,20 +6,40 @@ import { Instagram, ExternalLink, Play, X, CheckCircle2, Sparkles, ArrowRight } 
 export const InstagramGallery = () => {
   const { mediaItems = [], companyInfo = {} } = useCms();
   const [activeVideoModal, setActiveVideoModal] = useState(null);
+  const sectionRef = useRef(null);
 
-  // Dynamically load the real Tagembed Live Instagram Feed script
+  // Defer Tagembed external script until the user scrolls near the Instagram section
   useEffect(() => {
-    const scriptId = 'tagembed-embed-script';
-    let script = document.getElementById(scriptId);
+    const loadWidgetScript = () => {
+      const scriptId = 'tagembed-embed-script';
+      if (!document.getElementById(scriptId)) {
+        const script = document.createElement('script');
+        script.id = scriptId;
+        script.src = 'https://widget.tagembed.com/embed.min.js';
+        script.type = 'text/javascript';
+        script.async = true;
+        document.body.appendChild(script);
+      }
+    };
 
-    if (!script) {
-      script = document.createElement('script');
-      script.id = scriptId;
-      script.src = 'https://widget.tagembed.com/embed.min.js';
-      script.type = 'text/javascript';
-      script.async = true;
-      document.body.appendChild(script);
+    const el = sectionRef.current;
+    if (!el || typeof IntersectionObserver === 'undefined') {
+      loadWidgetScript();
+      return undefined;
     }
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((entry) => entry.isIntersecting)) {
+          loadWidgetScript();
+          observer.disconnect();
+        }
+      },
+      { rootMargin: '300px' }
+    );
+    observer.observe(el);
+
+    return () => observer.disconnect();
   }, []);
 
   // Keyboard accessibility (ESC key to close video)
@@ -40,7 +60,7 @@ export const InstagramGallery = () => {
   }, [activeVideoModal]);
 
   return (
-    <section id="galeria" className="py-20 md:py-24 relative bg-navy-950 border-t border-slate-800/80 overflow-hidden">
+    <section ref={sectionRef} id="galeria" className="py-20 md:py-24 relative bg-navy-950 border-t border-slate-800/80 overflow-hidden">
       
       {/* Background Decorative Ambient Glow */}
       <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[900px] h-[900px] bg-energy-cyan/10 rounded-full blur-[200px] pointer-events-none" />
@@ -80,6 +100,8 @@ export const InstagramGallery = () => {
                   <img 
                     src={companyInfo?.logoUrl || '/images/cysos_logo.png'} 
                     alt="Cysos Energy Instagram" 
+                    loading="lazy"
+                    decoding="async"
                     className="w-[85%] h-[85%] object-contain"
                   />
                 </div>

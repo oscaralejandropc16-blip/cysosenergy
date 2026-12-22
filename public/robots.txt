@@ -3,17 +3,21 @@ User-agent: *
 Allow: /
 Disallow: /admin
 Disallow: /*acceso-corporativo*
+Disallow: /videos/
+Disallow: /docs/
 
-# Googlebot / Bingbot specific optimizations
-User-agent: Googlebot
-Allow: /
-Allow: /images/
-Allow: /videos/
+# Block aggressive AI/scraper bots from wasting Vercel CDN quota
+User-agent: GPTBot
+Disallow: /
 
-User-agent: Bingbot
-Allow: /
-Allow: /images/
-Allow: /videos/
+User-agent: CCBot
+Disallow: /
+
+User-agent: Bytespider
+Disallow: /
+
+User-agent: ClaudeBot
+Disallow: /
 
 # Official Sitemap Location
 Sitemap: https://cysosenergy.com/sitemap.xml

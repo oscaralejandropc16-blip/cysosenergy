@@ -8,14 +8,7 @@ export default defineConfig({
     open: false
   },
   build: {
-    rollupOptions: {
-      output: {
-        manualChunks: {
-          react_vendor: ['react', 'react-dom'],
-          supabase: ['@supabase/supabase-js'],
-          icons: ['lucide-react']
-        }
-      }
-    }
+    // Keep the initial landing bundle in 1 JS + 1 CSS request to cut Vercel CDN request counts
+    chunkSizeWarningLimit: 900
   }
 });

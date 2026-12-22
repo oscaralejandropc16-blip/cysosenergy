@@ -338,7 +338,7 @@ export const AdminDashboardPage = ({ onReturnToWeb }) => {
 
   return (
     <div className="min-h-screen bg-[#03050A] text-white flex flex-col font-sans relative">
-      <div className="absolute inset-0 bg-[url('/grid.svg')] bg-center [mask-image:linear-gradient(180deg,white,rgba(255,255,255,0))] opacity-5 pointer-events-none" />
+      <div className="absolute inset-0 bg-[radial-gradient(#ffffff18_1px,transparent_1px)] [background-size:24px_24px] [mask-image:linear-gradient(180deg,white,rgba(255,255,255,0))] opacity-15 pointer-events-none" />
       <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[800px] h-[400px] bg-gold-500/10 rounded-full blur-[120px] pointer-events-none" />
       
       {/* CLOUDINARY UPLOADING PROGRESS OVERLAY */}

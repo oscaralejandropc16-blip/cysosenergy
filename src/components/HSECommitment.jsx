@@ -68,6 +68,8 @@ export const HSECommitment = () => {
                 <img
                   src="/images/cysos_placa_tecnica.jpg"
                   alt="Placa Técnica y Registro Legal CYSOS ENERGY"
+                  loading="lazy"
+                  decoding="async"
                   className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700 filter brightness-[0.95]"
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-navy-950 via-transparent to-transparent" />
@@ -81,6 +83,8 @@ export const HSECommitment = () => {
                   <img
                     src="/images/cysos_ingeniero_auditoria.jpg"
                     alt="Auditoría y Control en Pozo"
+                    loading="lazy"
+                    decoding="async"
                     className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500 filter brightness-[0.95]"
                   />
                   <div className="absolute inset-0 bg-navy-950/40" />
@@ -93,6 +97,8 @@ export const HSECommitment = () => {
                   <img
                     src="/images/cysos_tote_quimico.jpg"
                     alt="Manejo Seguro de Químicos"
+                    loading="lazy"
+                    decoding="async"
                     className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500 filter brightness-[0.95]"
                   />
                   <div className="absolute inset-0 bg-navy-950/40" />
