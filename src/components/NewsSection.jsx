@@ -89,13 +89,13 @@ export const NewsSection = ({ onOpenFullPressRoom, onOpenArticle }) => {
   ];
 
   const breakingAlerts = [
-    'Venezuela supera meta oficial y alcanza 1.303.000 bpd de producción petrolera al cierre de 2026',
-    'OPEP reporta en su informe de diciembre ajuste saudí a 9,3 millones de bpd mientras el Brent ronda los $84',
-    'AIE registra caída de 2,3 millones de bpd en oferta mundial y recorta previsión de superávit 2027',
-    'Chevron adjudica a SLB contratos multianuales para reactivar perforación en Petroboscán, Petropiar y Petroindependencia',
-    'PDVSA y Ecopetrol suscriben memorando para reactivar el gasoducto binacional Antonio Ricaurte',
-    'Exportaciones del Golfo Pérsico recuperan 94% pese a incidentes en Ormuz mientras China modera compras',
-    'Eni perfora pozo MPJ7_07 en Junín-5 y ExxonMobil evalúa activos en la Faja Petrolífera del Orinoco'
+    'SLB inicia programa multianual de intervención de pozos para Shell en Carito y Pirital (Norte de Monagas)',
+    'Crudo Brent escala hacia los $92,66 y WTI supera los $81 tras oleada de ataques a tanqueros en el Golfo',
+    'Cuellos de botella eléctricos y portuarios desafían expansión petrolera venezolana hacia 2027',
+    'Inventarios comerciales de crudo en EE.UU. caen en 2,1 millones de barriles y rompen cinco semanas al alza',
+    'Chevron proyecta expansión hacia 600.000 bpd en cinco años bajo reforma de contratos productivos',
+    'Escalada en rutas del Golfo Pérsico incluye incidentes con metaneros y alza en primas de seguro',
+    'Venezuela alcanzó pico de 1.303.000 bpd y Chevron adjudicó contratos a SLB en Petroboscán y la Faja'
   ];
 
   return (

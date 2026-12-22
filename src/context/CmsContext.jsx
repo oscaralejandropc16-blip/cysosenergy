@@ -225,6 +225,78 @@ const INITIAL_ALLIANCES = [
 
 const INITIAL_NEWS = [
   {
+    id: 'news-slb-shell-intervencion-pozos-monagas-dic-2026',
+    category: 'venezuela',
+    source: 'Business Wire / BOE Report / SLB Oficial',
+    tag: 'Monagas & Shell / SLB',
+    date: '2026-12-22',
+    title: 'SLB inicia programa multianual de intervención de pozos para Shell en los campos Carito y Pirital al norte de Monagas',
+    summary: 'El contrato por tres años contempla unidades de coiled tubing, wireline, well testing y cabezales de producción para impulsar la recuperación operativa en el norte del estado Monagas.',
+    content: 'La compañía global de servicios petroleros SLB anunció este 22 de diciembre de 2026 el arranque oficial de un programa integrado de intervención de pozos y soporte a la producción por tres años para Shell en los campos Carito y Pirital, en el norte de Monagas. El despliegue técnico abarca múltiples frentes de intervención con unidades de coiled tubing, registros de guaya fina y eléctrica (slickline y wireline), pruebas de pozos (well testing), cabezales y árboles de producción, consolidando la reactivación operativa de servicios especializados en el oriente venezolano.',
+    mediaUrl: 'https://rdfprgvlwemgoeqlmcna.supabase.co/storage/v1/object/public/media/noticia_shell_slb_monagas_dic22_2026.webp',
+    mediaType: 'image'
+  },
+  {
+    id: 'news-brent-92-wti-81-ataques-tanqueros-golfo-dic-2026',
+    category: 'mundial',
+    source: 'Reuters / Bloomberg / Trading Economics',
+    tag: 'Precios & Golfo Pérsico',
+    date: '2026-12-22',
+    title: 'Crudo Brent escala hacia los $92,66 y WTI supera los $81 tras oleada de ataques a tanqueros en el Golfo Pérsico',
+    summary: 'Los incidentes contra embarcaciones petroleras frente a Basora, Omán y Ras Al Khafji reavivaron las primas de riesgo marítimo entre el 18 y el 22 de diciembre, revirtiendo mínimos previos.',
+    content: 'Los precios internacionales del petróleo extendieron su recuperación al inicio de la semana prenavideña: luego de cerrar el viernes 18 con una subida semanal cercana al 6,2% en torno a $90,02-$90,14 por barril, el marcador Brent subió a $90,61 el lunes 21 y alcanzó la franja de $92,66 este martes 22 de diciembre, mientras el WTI estadounidense cotiza entre $81,25 y $81,74. El repunte obedeció a una intensa oleada de ataques contra buques petroleros frente a Basora (Irak), aguas de Omán y Ras Al Khafji, además de incidentes en infraestructura eléctrica saudí en Jazan.',
+    mediaUrl: 'https://rdfprgvlwemgoeqlmcna.supabase.co/storage/v1/object/public/media/noticia_brent_92_tanqueros_dic22_2026.webp',
+    mediaType: 'image'
+  },
+  {
+    id: 'news-venezuela-infraestructura-cuellos-botella-2027-dic-2026',
+    category: 'venezuela',
+    source: 'Reuters / El Pitazo / Ecoanalítica',
+    tag: 'Infraestructura & Faja 2027',
+    date: '2026-12-21',
+    title: 'Cuellos de botella en puertos, oleoductos y sistema eléctrico desafían meta petrolera venezolana hacia 2027',
+    summary: 'Análisis sectoriales de fin de año advierten que escalar hacia 1,5 millones de bpd en 2027 exige rehabilitar terminales de embarque, líneas de transferencia, calidad de mezcla y autogeneración eléctrica.',
+    content: 'Un reporte de Reuters publicado el 21 de diciembre de 2026 destacó que las operadoras en Venezuela —tanto PDVSA como socias extranjeras— enfrentan una monumental tarea de recuperación de infraestructura física para sostener el crecimiento hacia 1,5 millones de bpd al cierre de 2027. Pese al repunte alcanzado durante 2026, consultoras como Ecoanalítica estiman un promedio efectivo de cierre de año entre 1,20 y 1,25 millones de bpd (frente al objetivo de 1,37 millones en diciembre), debido a demoras en importación de equipos, limitaciones eléctricas, estado de muelles y requerimientos de dilución para crudos extrapesados.',
+    mediaUrl: 'https://rdfprgvlwemgoeqlmcna.supabase.co/storage/v1/object/public/media/noticia_venezuela_infraestructura_2027_dic2026.webp',
+    mediaType: 'image'
+  },
+  {
+    id: 'news-ormuz-metaneros-gnl-seguros-maritimos-dic-2026',
+    category: 'mundial',
+    source: 'IMO / GlobalOilShock / Kpler',
+    tag: 'Seguridad Marítima & GNL',
+    date: '2026-12-20',
+    title: 'Escalada en rutas del Golfo Pérsico incluye incidentes con metaneros de GNL y vuelve a presionar seguros navieros',
+    summary: 'Aunque las rutas alternas por oleoductos y fondeaderos externos mantienen altos despachos físicos, la mayor tensión cerca de Ormuz y Omán encarece primas por riesgo de guerra.',
+    content: 'Informes marítimos y reportes de la Organización Marítima Internacional (OMI) documentaron entre el 17 y el 20 de diciembre nuevos incidentes con drones y proyectiles contra tanqueros y buques gaseros vinculados a exportaciones de GNL en las proximidades del Estrecho de Ormuz y Omán. Pese a que balances de Kpler y JPMorgan confirman que los desvíos por ductos terrestres han sostenido el volumen exportado del Golfo, los armadores y aseguradoras volvieron a ajustar al alza las primas de riesgo de tránsito hacia Europa y Asia.',
+    mediaUrl: 'https://rdfprgvlwemgoeqlmcna.supabase.co/storage/v1/object/public/media/noticia_ormuz_gnl_seguros_dic2026.webp',
+    mediaType: 'image'
+  },
+  {
+    id: 'news-chevron-ley-hidrocarburos-600mil-bpd-dic-2026',
+    category: 'venezuela',
+    source: 'Reuters / Banca y Negocios / Shale24',
+    tag: 'Empresas Mixtas & Chevron',
+    date: '2026-12-18',
+    title: 'Reforma de hidrocarburos y contratos productivos abren ruta de expansión de Chevron hacia 600.000 bpd en cinco años',
+    summary: 'Con aportes cercanos a 300.000 bpd en Petropiar, Petroboscán y Petroindependencia, el nuevo esquema contractual respalda metas de crecimiento sujetas a licencias de EE.UU.',
+    content: 'En el balance legislativo y energético de diciembre de 2026, las modificaciones al marco de hidrocarburos y la firma de decenas de contratos de participación productiva consolidaron mayor flexibilidad operativa para empresas mixtas y socias internacionales en Venezuela. Con una producción actual próxima a 300.000 barriles diarios en sus proyectos conjuntos, Chevron contempla ampliar bloques y capacidad en la Faja Petrolífera del Orinoco hacia cerca de 600.000 bpd en un plazo de cinco años, aunque el ritmo financiero continúa atado a las autorizaciones del Tesoro estadounidense.',
+    mediaUrl: 'https://rdfprgvlwemgoeqlmcna.supabase.co/storage/v1/object/public/media/noticia_chevron_expansion_contratos_dic2026.webp',
+    mediaType: 'image'
+  },
+  {
+    id: 'news-eia-caida-inventarios-21m-brent-repunte-dic-2026',
+    category: 'mundial',
+    source: 'EIA / Rigzone / Nation Thailand',
+    tag: 'Inventarios EIA & Crudo',
+    date: '2026-12-16',
+    title: 'Inventarios comerciales de crudo en EE.UU. caen en 2,1 millones de barriles y detonan fuerte rebote del crudo',
+    summary: 'El drenaje inesperado hasta 422,5 millones de barriles cortó cinco semanas seguidas de alzas, impulsando un salto diario de más de 3,6% en el Brent hasta $86,18 y de 3% en el WTI.',
+    content: 'La Administración de Información Energética de Estados Unidos (EIA) informó el 16 de diciembre de 2026 una caída sorpresiva de 2,1 millones de barriles en las existencias comerciales de crudo —situándolas en 422,5 millones de barriles—, contrariando las previsiones del mercado que anticipaban un nuevo aumento tras cinco semanas al alza. Aunque los inventarios de gasolina y destilados subieron, el recorte en crudo coincidió con nuevas alertas navieras en Basora y Khafji, impulsando ese día al Brent un 3,6% hasta $86,18 y al WTI un 3% hasta $78,34 por barril.',
+    mediaUrl: 'https://rdfprgvlwemgoeqlmcna.supabase.co/storage/v1/object/public/media/noticia_eia_inventarios_caida_dic2026.webp',
+    mediaType: 'image'
+  },
+  {
     id: 'news-opep-momr-ajuste-saudi-brent-84-dic-2026',
     category: 'mundial',
     source: 'OPEP MOMR / Reuters / Oil & Gas Middle East',

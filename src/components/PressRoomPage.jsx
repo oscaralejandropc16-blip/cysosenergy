@@ -74,13 +74,13 @@ export const PressRoomPage = ({ onReturnToHome, onOpenArticle, onOpenDossier }) 
   };
 
   const breakingAlerts = [
-    'Venezuela supera meta oficial y alcanza 1.303.000 bpd de producción petrolera, máximo desde 2019',
-    'OPEP reporta en diciembre ajuste saudí a 9,3 millones de bpd mientras el Brent cotiza en torno a $84',
-    'Agencia Internacional de Energía reporta caída de 2,3 millones bpd en oferta global y recorta superávit 2027',
-    'Chevron adjudica a SLB contratos de tres años para Petroboscán, Petropiar y Petroindependencia',
-    'PDVSA y Ecopetrol firman memorando para rehabilitar el gasoducto binacional Antonio Ricaurte',
-    'Exportaciones del Golfo Pérsico recuperan 94% de su volumen pese a tensiones marítimas en Ormuz',
-    'Eni inicia perforación en Junín-5 y Continental Resources sella acuerdo en el bloque Ayacucho 2'
+    'SLB inicia programa de intervención de tres años para Shell en Carito y Pirital al norte de Monagas',
+    'Crudo Brent escala a $92,66 y WTI supera los $81 tras ataques contra tanqueros en Basora y Omán',
+    'Infraestructura eléctrica y portuaria concentra retos de Venezuela rumbo a 1,5 millones bpd en 2027',
+    'Inventarios de crudo en EE.UU. caen en 2,1 millones de barriles según reporte semanal de la EIA',
+    'Reforma de hidrocarburos respalda meta de Chevron de escalar hacia 600.000 bpd en cinco años',
+    'Tensiones con buques metaneros cerca de Ormuz vuelven a encarecer fletes y seguros marítimos',
+    'PDVSA y Ecopetrol firman acuerdo preliminar de gas y SLB avanza en Petroboscán, Petropiar y Petroindependencia'
   ];
 
   return (
